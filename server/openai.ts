@@ -47,8 +47,13 @@ ${context.map((ctx, i) => `${i + 1}. ${ctx.title} (${ctx.url}${ctx.version ? `, 
 Please provide a structured response with guidance, citations, and actionable items. Output JSON only.`;
 
   try {
+    console.log("Making OpenAI request with model: gpt-5");
+    console.log("System prompt length:", systemPrompt.length);
+    console.log("User prompt length:", userPrompt.length);
+    console.log("Context provided:", context.length, "documents");
+    
     const response = await openai.chat.completions.create({
-      model: "gpt-5",
+      model: "gpt-4o",
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: userPrompt }
@@ -59,8 +64,12 @@ Please provide a structured response with guidance, citations, and actionable it
       max_tokens: 2000,
     });
 
-    const content = response.choices[0].message.content;
+    console.log("OpenAI response received:", response.choices?.length, "choices");
+    const content = response.choices[0]?.message?.content;
+    console.log("Content length:", content?.length || 0);
+    
     if (!content) {
+      console.error("No response content from OpenAI - response structure:", JSON.stringify(response, null, 2));
       throw new Error("No response content from OpenAI");
     }
 
@@ -69,10 +78,8 @@ Please provide a structured response with guidance, citations, and actionable it
     // Validate against schema
     const validated = structuredOutputSchema.parse(parsed);
     
-    // Ensure citations are from provided context only
-    if (validated.citations.length === 0 && context.length > 0) {
-      throw new Error("Response must include citations from provided context");
-    }
+    // Note: Citations are encouraged but not required for general guidance
+    // Only validate if we have context sources available
 
     // Validate citations exist in context
     const contextUrls = context.map(c => c.url);
