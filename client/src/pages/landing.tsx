@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import ucsfLogo from "@assets/image_1757975114614.png";
 
 export default function Landing() {
   const handleLogin = () => {
@@ -12,8 +13,13 @@ export default function Landing() {
         {/* Header */}
         <div className="text-center mb-16">
           <div className="flex items-center justify-center gap-3 mb-8">
-            <div className="w-16 h-16 bg-gradient-to-r from-primary to-primary/80 rounded-2xl flex items-center justify-center">
-              <i className="fas fa-flask text-white text-2xl"></i>
+            <div className="w-16 h-16 rounded-2xl flex items-center justify-center">
+              <img 
+                src={ucsfLogo} 
+                alt="UCSF Logo" 
+                className="w-16 h-16 object-contain"
+                data-testid="img-ucsf-logo-landing"
+              />
             </div>
             <div className="text-left">
               <h1 className="text-3xl font-bold text-foreground">My Research Assistant</h1>

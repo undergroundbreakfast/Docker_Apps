@@ -1,6 +1,7 @@
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
+import ucsfLogo from "@assets/image_1757975114614.png";
 
 export default function Sidebar() {
   const { user } = useAuth();
@@ -24,8 +25,13 @@ export default function Sidebar() {
       <div className="p-6">
         {/* Logo and Title */}
         <div className="flex items-center gap-3 mb-8">
-          <div className="w-10 h-10 bg-gradient-to-r from-primary to-primary/80 rounded-lg flex items-center justify-center">
-            <i className="fas fa-flask text-white text-lg"></i>
+          <div className="w-10 h-10 rounded-lg flex items-center justify-center">
+            <img 
+              src={ucsfLogo} 
+              alt="UCSF Logo" 
+              className="w-10 h-10 object-contain"
+              data-testid="img-ucsf-logo"
+            />
           </div>
           <div>
             <h1 className="text-xl font-semibold text-foreground">My Research Assistant</h1>
