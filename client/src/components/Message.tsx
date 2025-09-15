@@ -86,7 +86,7 @@ export default function Message({ message, onMakeTasks, onShowSources, isCreatin
       </div>
       <div className="flex-1">
         <div className="bg-secondary rounded-lg px-4 py-3">
-          <p className="text-sm mb-3 whitespace-pre-wrap">{message.content}</p>
+          <p className="text-sm mb-3 whitespace-pre-wrap text-foreground">{message.content}</p>
 
           {/* Checklist */}
           {message.response?.checklist && message.response.checklist.length > 0 && (

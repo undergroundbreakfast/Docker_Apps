@@ -44,10 +44,23 @@ Context sources provided: ${context.length} documents`;
 Context snippets:
 ${context.map((ctx, i) => `${i + 1}. ${ctx.title} (${ctx.url}${ctx.version ? `, v${ctx.version}` : ''}): ${ctx.snippet}`).join('\n\n')}
 
-Please provide a structured response with guidance, citations, and actionable items. Output JSON only.`;
+Please provide a structured response with guidance, citations, and actionable items. 
+
+IMPORTANT: Your response MUST be valid JSON matching this exact structure:
+{
+  "guidanceText": "string - main guidance content",
+  "citations": ["array of URL strings from context"],
+  "checklist": [optional array of checklist items],
+  "tasks": [optional array of task items],
+  "budgetLines": [optional array of budget items],
+  "risks": [optional array of risk strings],
+  "confidence": 0.8
+}
+
+Output valid JSON only with these exact field names.`;
 
   try {
-    console.log("Making OpenAI request with model: gpt-5");
+    console.log("Making OpenAI request with model: gpt-4o");
     console.log("System prompt length:", systemPrompt.length);
     console.log("User prompt length:", userPrompt.length);
     console.log("Context provided:", context.length, "documents");
@@ -74,6 +87,7 @@ Please provide a structured response with guidance, citations, and actionable it
     }
 
     const parsed = JSON.parse(content);
+    console.log("Parsed OpenAI response:", JSON.stringify(parsed, null, 2));
     
     // Validate against schema
     const validated = structuredOutputSchema.parse(parsed);
@@ -91,6 +105,18 @@ Please provide a structured response with guidance, citations, and actionable it
     return validated;
   } catch (error) {
     console.error("OpenAI API error:", error);
+    
+    // If it's a schema validation error, log the actual response for debugging
+    if (error instanceof Error && error.message.includes('Required')) {
+      try {
+        const content = response?.choices[0]?.message?.content;
+        if (content) {
+          console.log("Raw OpenAI response that failed validation:", content);
+        }
+      } catch (logError) {
+        console.error("Could not log raw response:", logError);
+      }
+    }
     
     // Return escalation response for validation failures or API errors
     return {
