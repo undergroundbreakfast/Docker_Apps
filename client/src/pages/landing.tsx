@@ -1,0 +1,181 @@
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+
+export default function Landing() {
+  const handleLogin = () => {
+    window.location.href = "/api/login";
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-accent/5">
+      <div className="container mx-auto px-4 py-16">
+        {/* Header */}
+        <div className="text-center mb-16">
+          <div className="flex items-center justify-center gap-3 mb-8">
+            <div className="w-16 h-16 bg-gradient-to-r from-primary to-primary/80 rounded-2xl flex items-center justify-center">
+              <i className="fas fa-flask text-white text-2xl"></i>
+            </div>
+            <div className="text-left">
+              <h1 className="text-3xl font-bold text-foreground">My Research Assistant</h1>
+              <p className="text-muted-foreground">UCSF Research Portal</p>
+            </div>
+          </div>
+          
+          <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+            Streamline your research lifecycle with AI-powered guidance for grants, compliance, 
+            budgets, and project management at UCSF
+          </p>
+        </div>
+
+        {/* Features Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
+          <Card className="hover-lift">
+            <CardHeader>
+              <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
+                <i className="fas fa-robot text-primary text-xl"></i>
+              </div>
+              <CardTitle>AI-Powered Assistance</CardTitle>
+              <CardDescription>
+                Get intelligent guidance on grant preparation, compliance requirements, and research workflows
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ul className="text-sm text-muted-foreground space-y-2">
+                <li>• Grant application support</li>
+                <li>• IRB and IACUC guidance</li>
+                <li>• RPPR outline generation</li>
+                <li>• Policy citation and retrieval</li>
+              </ul>
+            </CardContent>
+          </Card>
+
+          <Card className="hover-lift">
+            <CardHeader>
+              <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+                <i className="fas fa-project-diagram text-green-600 text-xl"></i>
+              </div>
+              <CardTitle>Project Management</CardTitle>
+              <CardDescription>
+                Track your research portfolio, deadlines, and compliance requirements in one place
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ul className="text-sm text-muted-foreground space-y-2">
+                <li>• Portfolio dashboard</li>
+                <li>• Task and milestone tracking</li>
+                <li>• Deadline notifications</li>
+                <li>• Progress visualization</li>
+              </ul>
+            </CardContent>
+          </Card>
+
+          <Card className="hover-lift">
+            <CardHeader>
+              <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
+                <i className="fas fa-calculator text-blue-600 text-xl"></i>
+              </div>
+              <CardTitle>Budget Planning</CardTitle>
+              <CardDescription>
+                Calculate ARS service costs and plan your research budget with precision
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ul className="text-sm text-muted-foreground space-y-2">
+                <li>• ARS service calculator</li>
+                <li>• Budget line item tracking</li>
+                <li>• Cost estimation tools</li>
+                <li>• Export to CSV/PDF</li>
+              </ul>
+            </CardContent>
+          </Card>
+
+          <Card className="hover-lift">
+            <CardHeader>
+              <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
+                <i className="fas fa-shield-alt text-purple-600 text-xl"></i>
+              </div>
+              <CardTitle>Compliance Tracking</CardTitle>
+              <CardDescription>
+                Stay compliant with UCSF and federal requirements through automated monitoring
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ul className="text-sm text-muted-foreground space-y-2">
+                <li>• IRB protocol management</li>
+                <li>• IACUC compliance tracking</li>
+                <li>• Expiration monitoring</li>
+                <li>• Renewal reminders</li>
+              </ul>
+            </CardContent>
+          </Card>
+
+          <Card className="hover-lift">
+            <CardHeader>
+              <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-4">
+                <i className="fas fa-file-export text-orange-600 text-xl"></i>
+              </div>
+              <CardTitle>Document Generation</CardTitle>
+              <CardDescription>
+                Generate checklists, reports, and documentation with structured AI outputs
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ul className="text-sm text-muted-foreground space-y-2">
+                <li>• Checklist PDF exports</li>
+                <li>• RPPR outline templates</li>
+                <li>• Budget CSV exports</li>
+                <li>• Compliance reports</li>
+              </ul>
+            </CardContent>
+          </Card>
+
+          <Card className="hover-lift">
+            <CardHeader>
+              <div className="w-12 h-12 bg-teal-100 rounded-lg flex items-center justify-center mb-4">
+                <i className="fas fa-search text-teal-600 text-xl"></i>
+              </div>
+              <CardTitle>Knowledge Retrieval</CardTitle>
+              <CardDescription>
+                Access UCSF policies and procedures through intelligent search and citation
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ul className="text-sm text-muted-foreground space-y-2">
+                <li>• Policy document search</li>
+                <li>• Accurate citations</li>
+                <li>• Version tracking</li>
+                <li>• Source verification</li>
+              </ul>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Call to Action */}
+        <div className="text-center">
+          <Card className="max-w-2xl mx-auto">
+            <CardHeader>
+              <CardTitle className="text-2xl">Ready to streamline your research?</CardTitle>
+              <CardDescription className="text-base">
+                Sign in with your UCSF credentials to get started with My Research Assistant
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button 
+                onClick={handleLogin} 
+                size="lg"
+                className="text-lg px-8 py-3"
+                data-testid="button-login"
+              >
+                <i className="fas fa-sign-in-alt mr-2"></i>
+                Sign In to Get Started
+              </Button>
+              <p className="text-xs text-muted-foreground mt-4">
+                Secure authentication powered by UCSF Single Sign-On
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}

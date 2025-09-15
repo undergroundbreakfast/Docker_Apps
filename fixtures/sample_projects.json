@@ -1,0 +1,213 @@
+{
+  "projects": [
+    {
+      "id": "proj-001",
+      "title": "Sleep Deprivation and Cognitive Performance in Healthcare Workers",
+      "description": "A longitudinal study examining the impact of shift work and sleep deprivation on cognitive performance, decision-making, and patient safety outcomes among nurses and physicians.",
+      "projectType": "R01",
+      "status": "active",
+      "startDate": "2024-01-01",
+      "endDate": "2027-12-31",
+      "totalBudget": 485000,
+      "budgetUtilization": 67.3,
+      "sponsor": "NIH/NINR",
+      "awardNumber": "R01NR019234"
+    },
+    {
+      "id": "proj-002", 
+      "title": "Genetic Markers in Early-Onset Alzheimer's Disease",
+      "description": "Genome-wide association study to identify novel genetic variants associated with early-onset Alzheimer's disease in diverse populations.",
+      "projectType": "NSF",
+      "status": "active",
+      "startDate": "2023-03-15",
+      "endDate": "2026-03-14",
+      "totalBudget": 350000,
+      "budgetUtilization": 82.1,
+      "sponsor": "NSF",
+      "awardNumber": "NSF-2023-1234"
+    },
+    {
+      "id": "proj-003",
+      "title": "Novel Pain Management Strategies in Post-Surgical Patients",
+      "description": "Randomized controlled trial comparing multimodal pain management approaches versus standard care in post-operative patients.",
+      "projectType": "Pilot",
+      "status": "pending",
+      "startDate": "2024-06-01", 
+      "endDate": "2025-05-31",
+      "totalBudget": 75000,
+      "budgetUtilization": 23.4,
+      "sponsor": "UCSF Pilot",
+      "awardNumber": "UCSF-PILOT-2024-003"
+    },
+    {
+      "id": "proj-004",
+      "title": "Microbiome Changes in Inflammatory Bowel Disease",
+      "description": "Longitudinal analysis of gut microbiome composition and metabolic function in patients with Crohn's disease and ulcerative colitis.",
+      "projectType": "R21",
+      "status": "active",
+      "startDate": "2024-09-01",
+      "endDate": "2026-08-31", 
+      "totalBudget": 275000,
+      "budgetUtilization": 15.2,
+      "sponsor": "NIH/NIDDK",
+      "awardNumber": "R21DK125678"
+    },
+    {
+      "id": "proj-005",
+      "title": "Telehealth Interventions for Rural Cancer Patients",
+      "description": "Implementation study evaluating the effectiveness of telehealth-delivered psychosocial interventions for cancer patients in rural areas.",
+      "projectType": "K Award",
+      "status": "completed",
+      "startDate": "2021-07-01",
+      "endDate": "2024-06-30",
+      "totalBudget": 180000,
+      "budgetUtilization": 98.7,
+      "sponsor": "NIH/NCI",
+      "awardNumber": "K08CA234567"
+    },
+    {
+      "id": "proj-006",
+      "title": "Machine Learning for Diagnostic Imaging in Pediatric Emergency Medicine",
+      "description": "Development and validation of machine learning algorithms to improve diagnostic accuracy of pediatric chest X-rays in emergency settings.",
+      "projectType": "R03",
+      "status": "active",
+      "startDate": "2024-02-01",
+      "endDate": "2025-01-31",
+      "totalBudget": 150000,
+      "budgetUtilization": 45.8,
+      "sponsor": "NIH/NIBIB",
+      "awardNumber": "R03EB031234"
+    }
+  ],
+  "complianceItems": [
+    {
+      "id": "comp-001",
+      "projectId": "proj-001",
+      "type": "irb",
+      "protocolNumber": "IRB-2023-001234",
+      "status": "approved",
+      "approvalDate": "2023-12-15",
+      "expirationDate": "2024-12-14",
+      "nextReviewDate": "2024-11-15",
+      "notes": "Annual continuing review due. Protocol amendment pending for additional recruitment sites."
+    },
+    {
+      "id": "comp-002",
+      "projectId": "proj-003",
+      "type": "irb", 
+      "protocolNumber": "IRB-2024-002345",
+      "status": "pending",
+      "approvalDate": null,
+      "expirationDate": null,
+      "nextReviewDate": "2025-01-30",
+      "notes": "Initial review in progress. Waiting for revised consent forms and statistical analysis plan."
+    },
+    {
+      "id": "comp-003",
+      "projectId": "proj-004",
+      "type": "iacuc",
+      "protocolNumber": "IACUC-2024-AN123456",
+      "status": "approved",
+      "approvalDate": "2024-08-20",
+      "expirationDate": "2025-08-19",
+      "nextReviewDate": "2025-02-20",
+      "notes": "Mouse colony approved for microbiome studies. Semi-annual review scheduled."
+    },
+    {
+      "id": "comp-004",
+      "projectId": "proj-002",
+      "type": "biosafety",
+      "protocolNumber": "IBC-2023-BIO789",
+      "status": "needs_review",
+      "approvalDate": "2023-03-10",
+      "expirationDate": "2024-03-09",
+      "nextReviewDate": "2024-02-10",
+      "notes": "EXPIRED - Renewal required for continued work with recombinant DNA. Submit updated protocol immediately."
+    },
+    {
+      "id": "comp-005",
+      "projectId": "proj-006",
+      "type": "irb",
+      "protocolNumber": "IRB-2024-003456",
+      "status": "approved",
+      "approvalDate": "2024-01-25",
+      "expirationDate": "2025-01-24",
+      "nextReviewDate": "2024-12-25",
+      "notes": "Expedited review approved. Data use agreement with radiology department in place."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task-001",
+      "projectId": "proj-001",
+      "title": "Submit IRB continuing review application",
+      "description": "Prepare and submit annual continuing review for sleep study protocol including progress report and updated consent forms",
+      "ownerRole": "PI",
+      "status": "open",
+      "priority": "high",
+      "dueDate": "2024-11-15",
+      "referenceUrl": "https://irb.ucsf.edu/continuing-review",
+      "systemOfRecord": "Huron"
+    },
+    {
+      "id": "task-002",
+      "projectId": "proj-001",
+      "title": "Complete NIH RPPR for Year 1",
+      "description": "Prepare research performance progress report including accomplishments, publications, and budget expenditures",
+      "ownerRole": "PI",
+      "status": "in_progress", 
+      "priority": "urgent",
+      "dueDate": "2024-10-31",
+      "referenceUrl": "https://grants.nih.gov/grants/rppr/",
+      "systemOfRecord": "RPPR"
+    },
+    {
+      "id": "task-003",
+      "projectId": "proj-002",
+      "title": "Renew biosafety protocol",
+      "description": "Submit renewal application for expired biosafety protocol for recombinant DNA work",
+      "ownerRole": "PI",
+      "status": "open",
+      "priority": "urgent",
+      "dueDate": "2024-10-15",
+      "referenceUrl": "https://biosafety.ucsf.edu/renewal",
+      "systemOfRecord": "RIO"
+    },
+    {
+      "id": "task-004",
+      "projectId": "proj-003",
+      "title": "Revise IRB consent forms",
+      "description": "Address IRB committee feedback on informed consent documents and resubmit for approval",
+      "ownerRole": "PI",
+      "status": "open",
+      "priority": "medium",
+      "dueDate": "2024-11-30",
+      "referenceUrl": "https://irb.ucsf.edu/consent-templates",
+      "systemOfRecord": "Huron"
+    },
+    {
+      "id": "task-005",
+      "projectId": "proj-004",
+      "title": "IACUC semi-annual review",
+      "description": "Prepare semi-annual report for mouse colony including animal census and welfare monitoring data",
+      "ownerRole": "PI",
+      "status": "open",
+      "priority": "medium",
+      "dueDate": "2025-02-20",
+      "referenceUrl": "https://iacuc.ucsf.edu/monitoring",
+      "systemOfRecord": "RIO"
+    },
+    {
+      "id": "task-006",
+      "projectId": "proj-006",
+      "title": "Submit quarterly progress report to sponsor",
+      "description": "Compile machine learning model development progress and submit to NIH program officer",
+      "ownerRole": "PI",
+      "status": "open",
+      "priority": "low",
+      "dueDate": "2024-12-31",
+      "referenceUrl": null,
+      "systemOfRecord": "eRA"
+    }
+  ]
+}

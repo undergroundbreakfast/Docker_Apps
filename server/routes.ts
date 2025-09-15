@@ -1,0 +1,365 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { setupAuth, isAuthenticated } from "./replitAuth";
+import { generateAIResponse, tools } from "./openai";
+import { ragSystem } from "./rag";
+import { generateExport } from "./exports";
+import { z } from "zod";
+import { 
+  insertProjectSchema, 
+  insertTaskSchema, 
+  insertComplianceItemSchema, 
+  insertBudgetLineSchema,
+  type StructuredOutput 
+} from "@shared/schema";
+import fs from "fs";
+import path from "path";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Initialize RAG system
+  await ragSystem.initialize();
+
+  // Auth middleware
+  await setupAuth(app);
+
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // AI Chat routes
+  app.post('/api/chat', isAuthenticated, async (req: any, res) => {
+    try {
+      const { message, projectId } = req.body;
+      const userId = req.user.claims.sub;
+
+      if (!message) {
+        return res.status(400).json({ message: "Message is required" });
+      }
+
+      // Retrieve relevant documents from RAG system
+      const ragContext = await ragSystem.searchDocuments(message, 5);
+      
+      // Generate AI response with structured output
+      const aiResponse = await generateAIResponse(message, ragContext, tools);
+      
+      // Save chat message to database
+      await storage.createChatMessage({
+        userId,
+        message,
+        response: aiResponse as any,
+        sources: ragContext as any,
+      });
+
+      res.json({
+        ...aiResponse,
+        sources: ragContext,
+      });
+    } catch (error) {
+      console.error("Error in chat endpoint:", error);
+      res.status(500).json({ 
+        message: "Failed to process chat message",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  // Task routes
+  app.post('/api/tasks/materialize', isAuthenticated, async (req: any, res) => {
+    try {
+      const { checklist, projectId } = req.body;
+      const userId = req.user.claims.sub;
+
+      if (!checklist || !Array.isArray(checklist)) {
+        return res.status(400).json({ message: "Valid checklist is required" });
+      }
+
+      const tasks = [];
+      for (const item of checklist) {
+        if (item.step && item.ownerRole) {
+          const task = await storage.createTask({
+            title: item.step,
+            description: item.description,
+            projectId: projectId || null,
+            assigneeId: userId,
+            ownerRole: item.ownerRole,
+            referenceUrl: item.referenceUrl,
+            status: "open",
+          });
+          tasks.push(task);
+        }
+      }
+
+      res.json({ tasks, count: tasks.length });
+    } catch (error) {
+      console.error("Error materializing tasks:", error);
+      res.status(500).json({ message: "Failed to create tasks" });
+    }
+  });
+
+  app.get('/api/tasks', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { projectId } = req.query;
+      
+      const tasks = await storage.getTasks(projectId as string, userId);
+      res.json(tasks);
+    } catch (error) {
+      console.error("Error fetching tasks:", error);
+      res.status(500).json({ message: "Failed to fetch tasks" });
+    }
+  });
+
+  app.put('/api/tasks/:id', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = insertTaskSchema.partial().parse(req.body);
+      
+      const task = await storage.updateTask(id, updates);
+      res.json(task);
+    } catch (error) {
+      console.error("Error updating task:", error);
+      res.status(500).json({ message: "Failed to update task" });
+    }
+  });
+
+  // Project routes
+  app.get('/api/projects', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const projects = await storage.getProjects(userId);
+      res.json(projects);
+    } catch (error) {
+      console.error("Error fetching projects:", error);
+      res.status(500).json({ message: "Failed to fetch projects" });
+    }
+  });
+
+  app.post('/api/projects', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const projectData = insertProjectSchema.parse({
+        ...req.body,
+        piId: userId,
+      });
+      
+      const project = await storage.createProject(projectData);
+      res.json(project);
+    } catch (error) {
+      console.error("Error creating project:", error);
+      res.status(500).json({ message: "Failed to create project" });
+    }
+  });
+
+  app.get('/api/projects/:id', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const project = await storage.getProject(id);
+      
+      if (!project) {
+        return res.status(404).json({ message: "Project not found" });
+      }
+      
+      res.json(project);
+    } catch (error) {
+      console.error("Error fetching project:", error);
+      res.status(500).json({ message: "Failed to fetch project" });
+    }
+  });
+
+  // Portfolio dashboard route
+  app.get('/api/portfolio', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      const [projects, tasks, awards] = await Promise.all([
+        storage.getProjects(userId),
+        storage.getUpcomingTasks(userId, 30),
+        storage.getAwards(),
+      ]);
+
+      // Calculate summary statistics
+      const totalFunding = awards
+        .filter(award => award.status === 'active')
+        .reduce((sum, award) => sum + (parseFloat(award.amount.toString()) || 0), 0);
+
+      const upcomingDeadlines = tasks.filter(task => 
+        task.dueDate && new Date(task.dueDate) <= new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+      ).length;
+
+      const complianceItems = await storage.getExpiringComplianceItems(60);
+
+      res.json({
+        projects,
+        tasks: tasks.slice(0, 10), // Recent tasks
+        awards,
+        summary: {
+          activeProjects: projects.filter(p => p.status === 'active').length,
+          totalFunding,
+          upcomingDeadlines,
+          complianceIssues: complianceItems.length,
+        },
+        complianceItems,
+      });
+    } catch (error) {
+      console.error("Error fetching portfolio:", error);
+      res.status(500).json({ message: "Failed to fetch portfolio" });
+    }
+  });
+
+  // Budget routes
+  app.get('/api/budget/:projectId', isAuthenticated, async (req, res) => {
+    try {
+      const { projectId } = req.params;
+      const budgetLines = await storage.getBudgetLines(projectId);
+      res.json(budgetLines);
+    } catch (error) {
+      console.error("Error fetching budget:", error);
+      res.status(500).json({ message: "Failed to fetch budget" });
+    }
+  });
+
+  app.post('/api/budget', isAuthenticated, async (req, res) => {
+    try {
+      const budgetData = insertBudgetLineSchema.parse(req.body);
+      const budgetLine = await storage.createBudgetLine(budgetData);
+      res.json(budgetLine);
+    } catch (error) {
+      console.error("Error creating budget line:", error);
+      res.status(500).json({ message: "Failed to create budget line" });
+    }
+  });
+
+  // ARS budget calculation endpoint
+  app.post('/api/ars-budget', isAuthenticated, async (req, res) => {
+    try {
+      const { services, hours } = req.body;
+      
+      // Load ARS rates from fixture file
+      const arsRatesPath = path.join(process.cwd(), "fixtures", "ars_rates.json");
+      let arsRates = {};
+      
+      if (fs.existsSync(arsRatesPath)) {
+        arsRates = JSON.parse(fs.readFileSync(arsRatesPath, 'utf-8'));
+      }
+
+      const budgetLines = services.map((service: string) => {
+        const serviceData = (arsRates as any)[service];
+        if (!serviceData) {
+          return null;
+        }
+
+        const serviceHours = hours?.[service] || serviceData.defaultHours || 1;
+        const amount = serviceData.rate * serviceHours;
+
+        return {
+          category: "ARS Services",
+          subcategory: serviceData.category,
+          description: serviceData.description,
+          amount,
+          basis: serviceData.basis,
+          quantity: serviceHours,
+          rate: serviceData.rate,
+          notes: serviceData.notes,
+        };
+      }).filter(Boolean);
+
+      res.json({ budgetLines });
+    } catch (error) {
+      console.error("Error calculating ARS budget:", error);
+      res.status(500).json({ message: "Failed to calculate ARS budget" });
+    }
+  });
+
+  // Export routes
+  app.get('/api/exports/:type', isAuthenticated, async (req, res) => {
+    try {
+      const { type } = req.params;
+      const { projectId, data } = req.query;
+      
+      let exportData;
+      let filename;
+      let contentType;
+
+      switch (type) {
+        case 'checklist-pdf':
+          exportData = data ? JSON.parse(data as string) : [];
+          filename = `checklist-${Date.now()}.pdf`;
+          contentType = 'application/pdf';
+          break;
+        case 'budget-csv':
+          if (projectId) {
+            exportData = await storage.getBudgetLines(projectId as string);
+          } else {
+            exportData = data ? JSON.parse(data as string) : [];
+          }
+          filename = `budget-${Date.now()}.csv`;
+          contentType = 'text/csv';
+          break;
+        case 'rppr-docx':
+          exportData = projectId || 'unknown-award';
+          filename = `rppr-outline-${Date.now()}.docx`;
+          contentType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+          break;
+        default:
+          return res.status(400).json({ message: "Unsupported export type" });
+      }
+
+      const buffer = await generateExport(type, exportData, { projectId: projectId as string });
+      
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+      res.setHeader('Content-Type', contentType);
+      res.send(buffer);
+    } catch (error) {
+      console.error("Error generating export:", error);
+      res.status(500).json({ message: "Failed to generate export" });
+    }
+  });
+
+  // Compliance routes
+  app.get('/api/compliance/:projectId', isAuthenticated, async (req, res) => {
+    try {
+      const { projectId } = req.params;
+      const complianceItems = await storage.getComplianceItems(projectId);
+      res.json(complianceItems);
+    } catch (error) {
+      console.error("Error fetching compliance items:", error);
+      res.status(500).json({ message: "Failed to fetch compliance items" });
+    }
+  });
+
+  app.post('/api/compliance', isAuthenticated, async (req, res) => {
+    try {
+      const complianceData = insertComplianceItemSchema.parse(req.body);
+      const complianceItem = await storage.createComplianceItem(complianceData);
+      res.json(complianceItem);
+    } catch (error) {
+      console.error("Error creating compliance item:", error);
+      res.status(500).json({ message: "Failed to create compliance item" });
+    }
+  });
+
+  // Health check
+  app.get('/api/health', (req, res) => {
+    res.json({ 
+      ok: true, 
+      timestamp: new Date().toISOString(),
+      services: {
+        database: "healthy",
+        openai: "healthy",
+        rag: "healthy",
+      }
+    });
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

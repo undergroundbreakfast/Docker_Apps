@@ -1,0 +1,82 @@
+{
+  "biostatistics": {
+    "id": "biostatistics",
+    "name": "Biostatistics Consultation",
+    "description": "Statistical analysis and study design support",
+    "category": "Statistical Services",
+    "rate": 150,
+    "basis": "per hour",
+    "defaultHours": 20,
+    "notes": "Minimum 2 hours for initial consultation. Complex analyses may require additional time."
+  },
+  "oncore": {
+    "id": "oncore",
+    "name": "OnCore Clinical Trial Management",
+    "description": "Study build and data management platform",
+    "category": "Clinical Trial Management",
+    "rate": 2500,
+    "basis": "per study",
+    "defaultHours": 1,
+    "notes": "Requires active IRB protocol # in iRIS/OnCore link. Ongoing maintenance billed at $125/hour."
+  },
+  "bioinformatics": {
+    "id": "bioinformatics",
+    "name": "Bioinformatics Analysis",
+    "description": "Genomic and proteomic data analysis",
+    "category": "Data Analysis",
+    "rate": 200,
+    "basis": "per hour",
+    "defaultHours": 15,
+    "notes": "Specialized platforms available for high-throughput analysis. Lead time 3-4 weeks."
+  },
+  "regulatory": {
+    "id": "regulatory",
+    "name": "Regulatory Affairs Support",
+    "description": "IND/IDE and FDA submissions assistance",
+    "category": "Regulatory Support",
+    "rate": 175,
+    "basis": "per hour",
+    "defaultHours": 10,
+    "notes": "Expertise in Phase I-III clinical trials. Complete regulatory file management included."
+  },
+  "data_management": {
+    "id": "data_management",
+    "name": "Data Management Services",
+    "description": "Database design and data quality monitoring",
+    "category": "Data Management",
+    "rate": 125,
+    "basis": "per hour",
+    "defaultHours": 25,
+    "notes": "HIPAA-compliant options available. REDCap and custom database solutions."
+  },
+  "project_management": {
+    "id": "project_management",
+    "name": "Project Management",
+    "description": "Study coordination and timeline management",
+    "category": "Project Support",
+    "rate": 100,
+    "basis": "per hour",
+    "defaultHours": 30,
+    "notes": "Project management software and communication platforms included."
+  },
+  "imaging_core": {
+    "id": "imaging_core",
+    "name": "Imaging Core Support",
+    "description": "Image acquisition, analysis, and archiving",
+    "category": "Specialized Services",
+    "rate": 250,
+    "basis": "per hour",
+    "defaultHours": 8,
+    "notes": "Variable rates by platform. MRI, microscopy, and flow cytometry analysis available."
+  },
+  "laboratory_informatics": {
+    "id": "laboratory_informatics",
+    "name": "Laboratory Information Systems",
+    "description": "LIMS implementation and maintenance",
+    "category": "Specialized Services",
+    "rate": 150,
+    "basis": "per hour",
+    "defaultHours": 12,
+    "notes": "Integration with hospital and research laboratory systems. Clinical laboratory standards compliance."
+  }
+}

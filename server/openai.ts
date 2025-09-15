@@ -1,0 +1,175 @@
+import OpenAI from "openai";
+import { z } from "zod";
+import { structuredOutputSchema, type StructuredOutput } from "@shared/schema";
+
+// the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+const openai = new OpenAI({ 
+  apiKey: process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY_ENV_VAR || "default_key" 
+});
+
+export interface RAGContext {
+  url: string;
+  title: string;
+  snippet: string;
+  version?: string;
+}
+
+export async function generateAIResponse(
+  message: string,
+  context: RAGContext[] = [],
+  tools: any[] = []
+): Promise<StructuredOutput> {
+  const systemPrompt = `You are My Research Assistant for UCSF researchers. You help with grant preparation, compliance requirements, budget planning, and research lifecycle management.
+
+CRITICAL INSTRUCTIONS:
+- You MUST use only the provided context snippets as authoritative policy sources
+- If information is not covered by the provided context, say so and suggest who to contact
+- Always cite your sources using the exact URLs provided in the context
+- Produce structured JSON responses that validate against the provided schema
+- Generate actionable checklist items with specific owner roles: PI, SO (Study Official), DeptAdmin, CGA, ARS
+- For tasks, include realistic due dates and clear descriptions
+- Focus on UCSF-specific policies and procedures
+
+Available owner roles:
+- PI: Principal Investigator
+- SO: Study Official  
+- DeptAdmin: Department Administrator
+- CGA: Contract & Grant Administrator
+- ARS: Academic Research Systems
+
+Context sources provided: ${context.length} documents`;
+
+  const userPrompt = `User question: ${message}
+
+Context snippets:
+${context.map((ctx, i) => `${i + 1}. ${ctx.title} (${ctx.url}${ctx.version ? `, v${ctx.version}` : ''}): ${ctx.snippet}`).join('\n\n')}
+
+Please provide a structured response with guidance, citations, and actionable items. Output JSON only.`;
+
+  try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-5",
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userPrompt }
+      ],
+      response_format: { type: "json_object" },
+      tools: tools.length > 0 ? tools : undefined,
+      temperature: 0.3,
+      max_tokens: 2000,
+    });
+
+    const content = response.choices[0].message.content;
+    if (!content) {
+      throw new Error("No response content from OpenAI");
+    }
+
+    const parsed = JSON.parse(content);
+    
+    // Validate against schema
+    const validated = structuredOutputSchema.parse(parsed);
+    
+    // Ensure citations are from provided context only
+    if (validated.citations.length === 0 && context.length > 0) {
+      throw new Error("Response must include citations from provided context");
+    }
+
+    // Validate citations exist in context
+    const contextUrls = context.map(c => c.url);
+    const invalidCitations = validated.citations.filter(url => !contextUrls.includes(url));
+    if (invalidCitations.length > 0) {
+      throw new Error(`Invalid citations not found in context: ${invalidCitations.join(", ")}`);
+    }
+
+    return validated;
+  } catch (error) {
+    console.error("OpenAI API error:", error);
+    
+    // Return escalation response for validation failures or API errors
+    return {
+      guidanceText: "I don't have sufficient authoritative sources to answer your question completely. Please contact the Office for Sponsored Research (OSR) at osr@ucsf.edu or Academic Research Systems (ARS) at ars@ucsf.edu for specific guidance on this topic.",
+      citations: [],
+      confidence: 0.1,
+    };
+  }
+}
+
+export async function generateEmbedding(text: string): Promise<number[]> {
+  try {
+    const response = await openai.embeddings.create({
+      model: "text-embedding-3-large",
+      input: text,
+      encoding_format: "float",
+    });
+
+    return response.data[0].embedding;
+  } catch (error) {
+    console.error("Error generating embedding:", error);
+    throw error;
+  }
+}
+
+// Tool definitions for function calling
+export const tools = [
+  {
+    type: "function",
+    function: {
+      name: "compute_rppr_schedule",
+      description: "Calculate RPPR submission deadlines and responsible parties",
+      parameters: {
+        type: "object",
+        properties: {
+          awardId: { type: "string", description: "Award ID to compute schedule for" },
+          currentDate: { type: "string", description: "Current date in YYYY-MM-DD format" },
+        },
+        required: ["awardId"],
+      },
+    },
+  },
+  {
+    type: "function", 
+    function: {
+      name: "calc_ars_budget",
+      description: "Calculate ARS service costs and budget lines",
+      parameters: {
+        type: "object",
+        properties: {
+          services: {
+            type: "array",
+            items: { type: "string" },
+            description: "Array of ARS services to include in budget",
+          },
+          hours: {
+            type: "object",
+            description: "Hours for hourly services",
+            additionalProperties: { type: "number" },
+          },
+        },
+        required: ["services"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "get_compliance_requirements",
+      description: "Get IRB, IACUC, or other compliance requirements",
+      parameters: {
+        type: "object",
+        properties: {
+          studyType: {
+            type: "string", 
+            enum: ["human_subjects", "animal", "biosafety", "radiation"],
+            description: "Type of study requiring compliance review",
+          },
+          riskLevel: {
+            type: "string",
+            enum: ["minimal", "moderate", "high"],
+            description: "Risk level of the study",
+          },
+        },
+        required: ["studyType"],
+      },
+    },
+  },
+];
