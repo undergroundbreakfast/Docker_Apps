@@ -1,0 +1,42 @@
+An executive from the University of California San Francisco has requested HCLTech to help prototype an “AI-powered chatbot”.  Here is what the executive asked for:
+“Thank you again for dinner and the time to catch up it was great to see you! I wanted to share the idea for an AI-powered chatbot that we discussed, I think it could revolutionize the way researchers at UCSF navigate the complex process of preparing, submitting, and executing a grant and research project. I also talked it through with Joe and he was supportive of it and wanted to know what your initial thoughts to building it was.
+Concept Overview:
+The AI chatbot, we could name My Research Assistant (or perhaps something more creative like GrantGuide AI or LabNavigator), would serve as a centralized dashboard to help researchers seamlessly manage their projects from start to finish. It would act as both a guide and a tracker for every step of the research lifecycle, ensuring compliance, efficiency, and clarity throughout the process.
+Key Features and Capabilities:
+1.	Grant Preparation and Submission Guidance:
+o	Help researchers identify the required grant documentation based on funding type and agency.
+o	Provide templates and outlines for grant applications.
+o	Offer reminders for deadlines and submission windows.
+1.	Would need to be trained on our eProposal and CACTAS systems, and “awarded grants” from NSF and NIH.
+2.	Research Infrastructure Planning and Budgeting:
+o	Help researchers determine if they need research infrastructure or services provided by UCSF’s Academic Research Systems (ARS).
+o	Assist in calculating budgeted costs for ARS services (e.g., biostatistics, bioinformatics, clinical trial management tools, etc.).
+1.	Would train this on our initial ARS infrastructure documentation and our data and compliance rules – NIST, Services, etc.
+2.	www.ars.ucsf.edu
+3.	Compliance with Regulatory Requirements:
+o	If the project involves human subject research, guide researchers through the Institutional Review Board (IRB) submission process.
+o	If the project involves animal research, assist with the Institutional Animal Care and Use Committee (IACUC) protocol submission.
+o	Provide checklists and automated prompts to ensure all required documentation is completed accurately.
+1.	Would train our IRB system – Huron will be implemented soon
+2.	Would train our RIO system
+3.	We are also looking at AI wrappers for both systems we could possibly use the LLMS
+4.	Progress Monitoring and Reporting:
+o	Automatically track grant milestones and remind researchers when progress reports are due (e.g., annual NIH RPPR submissions).
+o	Help compile and format progress reports based on grant requirements.
+1.	Would need to train on Peoplesoft – soon Oracle – and track the grant award documentation
+2.	Or we could load the grant award documentation
+5.	Project Closeout:
+o	Guide researchers through the process of project closeout, including final financial reporting, data archiving, and ensuring compliance with UCSF policies.
+1.	See above
+6.	Interactive Dashboard:
+o	Create a user-friendly dashboard where researchers can log in, track their project milestones, and receive real-time updates on pending tasks.
+o	Include visual progress trackers, deadline alerts, and document storage for easy access.
+1.	We continue to get requests for this where faculty ask for a way to view all their research projects, and funds in one place. I could see where this “assistant” could live on this dashboard? Maybe leverage Versa?
+Benefits:
+•	Efficiency: Researchers will save time navigating administrative processes and focus more on their work.
+•	Compliance: The chatbot will ensure researchers meet all UCSF and federal regulatory requirements, reducing the risk of non-compliance.
+•	Accessibility: A single, intuitive platform will simplify communication between researchers, UCSF departments, and regulatory bodies.
+Next Steps:
+If this idea resonates with you, I’d love to schedule a meeting to discuss the feasibility of implementing this tool. We could explore how to leverage existing UCSF systems, such as Versa or other research support platforms, to integrate this chatbot seamlessly.”
+Can you help me turn this vision into a comprehensive requirements specification that I can hand off to an AI rapid prototyping tool like Replit or a team of developers?  HCLTech has a partnership with OpenAI, so I’d like to showcase the AI capabilities of the latest OpenAI models to get the UCSF team excited about the possibilities.
+
