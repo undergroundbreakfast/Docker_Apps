@@ -14,7 +14,7 @@ import ProjectCard from "@/components/ProjectCard";
 export default function Dashboard() {
   const { toast } = useToast();
 
-  const { data: portfolio, isLoading, error } = useQuery({
+  const { data: portfolioData, isLoading, error } = useQuery({
     queryKey: ["/api/portfolio"],
     retry: false,
   });
@@ -56,6 +56,8 @@ export default function Dashboard() {
     );
   }
 
+  // Type the portfolio data properly
+  const portfolio = portfolioData as any;
   const summary = portfolio?.summary || {};
 
   return (

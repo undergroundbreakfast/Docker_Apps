@@ -44,52 +44,20 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="flex h-full">
-      {/* Main Chat Area */}
-      <div className="flex-1 flex flex-col">
-        <div className="p-6 border-b border-border">
-          <h2 className="text-2xl font-semibold text-foreground">AI Research Assistant</h2>
-          <p className="text-muted-foreground">
-            Get intelligent guidance on grants, compliance, budgets, and research workflows
-          </p>
-        </div>
-
-        <div className="flex-1 overflow-hidden">
-          <Chat fullScreen />
-        </div>
+    <div className="flex flex-col h-full">
+      <div className="p-6 border-b border-border">
+        <h2 className="text-2xl font-semibold text-foreground">AI Research Assistant</h2>
+        <p className="text-muted-foreground">
+          Get intelligent guidance on grants, compliance, budgets, and research workflows
+        </p>
+        <p className="text-xs text-blue-600 mt-2">
+          <i className="fas fa-info-circle mr-1"></i>
+          After clicking "Make Tasks", check your Dashboard to see the active tasks!
+        </p>
       </div>
 
-      {/* Active Tasks Sidebar */}
-      <div className="w-80 border-l border-border p-6 bg-background overflow-y-auto">
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-lg">Active Tasks</CardTitle>
-              {tasks.length > 0 && (
-                <Badge variant="outline" className="text-amber-600">
-                  {tasks.filter((task: any) => 
-                    task.dueDate && new Date(task.dueDate) <= new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
-                  ).length} due soon
-                </Badge>
-              )}
-            </div>
-          </CardHeader>
-          <CardContent>
-            {tasksLoading ? (
-              <div className="flex items-center justify-center p-8">
-                <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
-              </div>
-            ) : tasks.length === 0 ? (
-              <div className="text-center py-8 text-muted-foreground">
-                <i className="fas fa-tasks text-2xl mb-3 block"></i>
-                <p className="text-sm">No tasks yet</p>
-                <p className="text-xs">Click "Make Tasks" on AI suggestions to add tasks here!</p>
-              </div>
-            ) : (
-              <TaskList tasks={tasks.slice(0, 8)} compact />
-            )}
-          </CardContent>
-        </Card>
+      <div className="flex-1 overflow-hidden">
+        <Chat fullScreen />
       </div>
     </div>
   );
