@@ -85,6 +85,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const tasks = [];
       for (const item of checklist) {
         if (item.step && item.ownerRole) {
+          // Set default due date to 7 days from now for AI-generated tasks
+          const defaultDueDate = new Date();
+          defaultDueDate.setDate(defaultDueDate.getDate() + 7);
+          
           const task = await storage.createTask({
             title: item.step,
             description: item.description,
@@ -92,6 +96,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             assigneeId: userId,
             ownerRole: item.ownerRole,
             referenceUrl: item.referenceUrl,
+            dueDate: defaultDueDate,
             status: "open",
           });
           tasks.push(task);
