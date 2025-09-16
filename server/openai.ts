@@ -50,10 +50,32 @@ IMPORTANT: Your response MUST be valid JSON matching this exact structure:
 {
   "guidanceText": "string - main guidance content",
   "citations": ["array of URL strings from context"],
-  "checklist": [optional array of checklist items],
-  "tasks": [optional array of task items],
-  "budgetLines": [optional array of budget items],
-  "risks": [optional array of risk strings],
+  "checklist": [
+    {
+      "step": "Action item description",
+      "ownerRole": "PI",
+      "description": "optional detailed description",
+      "completed": false
+    }
+  ],
+  "tasks": [
+    {
+      "title": "Task title",
+      "description": "Task details",
+      "ownerRole": "PI",
+      "dueDate": "2024-12-01",
+      "priority": "medium"
+    }
+  ],
+  "budgetLines": [
+    {
+      "category": "Service category",
+      "description": "Service description",
+      "amount": 1000,
+      "basis": "per hour"
+    }
+  ],
+  "risks": ["array of risk strings"],
   "confidence": 0.8
 }
 
@@ -106,16 +128,9 @@ Output valid JSON only with these exact field names.`;
   } catch (error) {
     console.error("OpenAI API error:", error);
     
-    // If it's a schema validation error, log the actual response for debugging
+    // If it's a schema validation error, we already logged the parsed response
     if (error instanceof Error && error.message.includes('Required')) {
-      try {
-        const content = response?.choices[0]?.message?.content;
-        if (content) {
-          console.log("Raw OpenAI response that failed validation:", content);
-        }
-      } catch (logError) {
-        console.error("Could not log raw response:", logError);
-      }
+      console.log("Schema validation failed - check 'Parsed OpenAI response' above for the actual structure");
     }
     
     // Return escalation response for validation failures or API errors
