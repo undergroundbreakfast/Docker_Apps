@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import Chat from "@/components/Chat";
 import TaskList from "@/components/TaskList";
+import ucsfLabResearchers from "@assets/ucsf_lab_researchers.png";
 
 export default function ChatPage() {
   const { toast } = useToast();
@@ -54,6 +55,33 @@ export default function ChatPage() {
           <i className="fas fa-info-circle mr-1"></i>
           After clicking "Make Tasks", check your Dashboard to see the active tasks!
         </p>
+      </div>
+
+      {/* Hero Banner */}
+      <div className="relative mx-6 mt-4 mb-6">
+        <div className="relative overflow-hidden rounded-2xl shadow-lg">
+          <img 
+            src={ucsfLabResearchers} 
+            alt="UCSF Lab Researchers" 
+            className="w-full h-40 md:h-52 object-cover"
+            data-testid="img-ucsf-lab-researchers"
+          />
+          {/* Dark overlay for text readability */}
+          <div className="absolute inset-0 bg-black/45"></div>
+          {/* Overlay content */}
+          <div className="absolute inset-0 flex items-center justify-start pl-8 md:pl-12">
+            <div className="text-left text-white max-w-xl">
+              <div className="inline-block bg-black/60 backdrop-blur-sm rounded-xl px-6 py-4 shadow-lg ring-1 ring-white/20">
+                <h3 className="text-xl md:text-2xl font-bold mb-2">
+                  Research-Powered Intelligence
+                </h3>
+                <p className="text-sm md:text-base">
+                  AI guidance grounded in UCSF policies and research best practices
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div className="flex-1 overflow-hidden">
