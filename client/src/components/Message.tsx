@@ -85,20 +85,20 @@ export default function Message({ message, onMakeTasks, onShowSources, isCreatin
         <i className="fas fa-robot text-primary-foreground text-sm"></i>
       </div>
       <div className="flex-1">
-        <div className="bg-secondary rounded-lg px-4 py-3">
-          <p className="text-sm mb-3 whitespace-pre-wrap text-foreground">{message.content}</p>
+        <div className="bg-white border border-gray-200 rounded-lg px-4 py-3">
+          <p className="text-sm mb-3 whitespace-pre-wrap text-black">{message.content}</p>
 
           {/* Checklist */}
           {message.response?.checklist && message.response.checklist.length > 0 && (
             <div className="space-y-2 mb-4">
-              <h4 className="text-sm font-medium text-foreground">Action Items:</h4>
+              <h4 className="text-sm font-medium text-black">Action Items:</h4>
               {message.response.checklist.map((item, index) => (
                 <div key={index} className="flex items-start gap-3 text-sm">
                   <i className={`fas ${item.completed ? "fa-check-circle text-green-500" : "fa-circle text-muted-foreground"} mt-0.5`}></i>
                   <div className="flex-1">
-                    <span className="text-foreground">{item.step}</span>
+                    <span className="text-black">{item.step}</span>
                     {item.description && (
-                      <p className="text-xs text-muted-foreground mt-1">{item.description}</p>
+                      <p className="text-xs text-gray-600 mt-1">{item.description}</p>
                     )}
                   </div>
                   <div className="flex items-center gap-2">
@@ -115,18 +115,18 @@ export default function Message({ message, onMakeTasks, onShowSources, isCreatin
           {/* Tasks */}
           {message.response?.tasks && message.response.tasks.length > 0 && (
             <div className="space-y-2 mb-4">
-              <h4 className="text-sm font-medium text-foreground">Generated Tasks:</h4>
+              <h4 className="text-sm font-medium text-black">Generated Tasks:</h4>
               {message.response.tasks.map((task, index) => (
                 <div key={index} className="flex items-start gap-3 text-sm p-2 bg-background rounded border">
                   <i className="fas fa-tasks text-primary mt-0.5"></i>
                   <div className="flex-1">
-                    <p className="font-medium text-foreground">{task.title}</p>
+                    <p className="font-medium text-black">{task.title}</p>
                     {task.description && (
-                      <p className="text-xs text-muted-foreground mt-1">{task.description}</p>
+                      <p className="text-xs text-gray-600 mt-1">{task.description}</p>
                     )}
                     <div className="flex items-center gap-2 mt-2">
                       {task.dueDate && (
-                        <span className="text-xs text-muted-foreground">
+                        <span className="text-xs text-gray-600">
                           <i className="fas fa-calendar mr-1"></i>
                           Due: {new Date(task.dueDate).toLocaleDateString()}
                         </span>
@@ -145,7 +145,7 @@ export default function Message({ message, onMakeTasks, onShowSources, isCreatin
           {/* Budget Lines */}
           {message.response?.budgetLines && message.response.budgetLines.length > 0 && (
             <div className="space-y-2 mb-4">
-              <h4 className="text-sm font-medium text-foreground">Budget Estimate:</h4>
+              <h4 className="text-sm font-medium text-black">Budget Estimate:</h4>
               <div className="bg-background rounded border overflow-hidden">
                 <table className="w-full text-xs">
                   <thead className="bg-muted">
@@ -225,12 +225,12 @@ export default function Message({ message, onMakeTasks, onShowSources, isCreatin
           )}
 
           <div className="flex items-center justify-between mt-3 pt-3 border-t border-border">
-            <p className="text-xs text-muted-foreground">{formatTime(message.timestamp)}</p>
+            <p className="text-xs text-gray-600">{formatTime(message.timestamp)}</p>
             
             {/* Confidence indicator */}
             {message.response?.confidence && (
               <div className="flex items-center gap-1">
-                <span className="text-xs text-muted-foreground">Confidence:</span>
+                <span className="text-xs text-gray-600">Confidence:</span>
                 <div className="flex">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <i
