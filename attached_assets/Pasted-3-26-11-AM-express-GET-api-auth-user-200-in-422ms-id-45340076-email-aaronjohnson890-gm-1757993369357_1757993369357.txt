@@ -1,0 +1,194 @@
+3:26:11 AM [express] GET /api/auth/user 200 in 422ms :: {"id":"45340076","email":"aaronjohnson890@gm…
+3:26:12 AM [express] GET /api/portfolio 200 in 507ms :: {"projects":[{"id":"2153b86a-b864-4274-977e-…
+Making OpenAI request with model: gpt-4o
+System prompt length: 955
+User prompt length: 2257
+Context provided: 5 documents
+OpenAI response received: 1 choices
+Content length: 1583
+Parsed OpenAI response: {
+  "guidanceText": "To apply for an NIH grant, you must follow UCSF's internal procedures for grant submission. This includes using the eProposal system for internal routing and review by the Office for Sponsored Research (OSR) before submission to the NIH. Ensure that all necessary compliance reviews, such as IRB or IACUC, are completed if your research involves human subjects or animals.",
+  "citations": [
+    "https://osr.ucsf.edu/eproposal/quick-guide",
+    "https://irb.ucsf.edu/huron-basics",
+    "https://iacuc.ucsf.edu/rio-overview"
+  ],
+  "checklist": [
+    {
+      "ownerRole": "PI",
+      "description": "Prepare research protocol with detailed methodology, informed consent documents, and data safety monitoring plan.",
+      "dueDate": "2025-02-15"
+    },
+    {
+      "ownerRole": "PI",
+      "description": "Ensure investigator qualifications and training records are up to date.",
+      "dueDate": "2025-02-20"
+    },
+    {
+      "ownerRole": "DeptAdmin",
+      "description": "Initiate eProposal internal routing for grant application.",
+      "dueDate": "2025-02-25"
+    },
+    {
+      "ownerRole": "SO",
+      "description": "Review and approve the eProposal submission before routing to OSR.",
+      "dueDate": "2025-03-01"
+    }
+  ],
+  "tasks": [
+    {
+      "ownerRole": "CGA",
+      "description": "Verify compliance with NIH RPPR requirements for the grant application.",
+      "dueDate": "2025-03-05"
+    }
+  ],
+  "budgetLines": [],
+  "risks": [
+    "Delays in IRB or IACUC approval could impact the grant submission timeline."
+  ],
+  "confidence": 0.8
+}
+OpenAI API error: ZodError: [
+  {
+    "code": "invalid_type",
+    "expected": "string",
+    "received": "undefined",
+    "path": [
+      "checklist",
+      0,
+      "step"
+    ],
+    "message": "Required"
+  },
+  {
+    "code": "invalid_type",
+    "expected": "string",
+    "received": "undefined",
+    "path": [
+      "checklist",
+      1,
+      "step"
+    ],
+    "message": "Required"
+  },
+  {
+    "code": "invalid_type",
+    "expected": "string",
+    "received": "undefined",
+    "path": [
+      "checklist",
+      2,
+      "step"
+    ],
+    "message": "Required"
+  },
+  {
+    "code": "invalid_type",
+    "expected": "string",
+    "received": "undefined",
+    "path": [
+      "checklist",
+      3,
+      "step"
+    ],
+    "message": "Required"
+  },
+  {
+    "code": "invalid_type",
+    "expected": "string",
+    "received": "undefined",
+    "path": [
+      "tasks",
+      0,
+      "title"
+    ],
+    "message": "Required"
+  }
+]
+    at get error [as error] (file:///home/runner/workspace/node_modules/zod/lib/index.mjs:587:31)
+    at ZodObject.parse (file:///home/runner/workspace/node_modules/zod/lib/index.mjs:663:22)
+    at generateAIResponse (/home/runner/workspace/server/openai.ts:93:46)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async <anonymous> (/home/runner/workspace/server/routes.ts:52:26) {
+  issues: [
+    {
+      code: 'invalid_type',
+      expected: 'string',
+      received: 'undefined',
+      path: [Array],
+      message: 'Required'
+    },
+    {
+      code: 'invalid_type',
+      expected: 'string',
+      received: 'undefined',
+      path: [Array],
+      message: 'Required'
+    },
+    {
+      code: 'invalid_type',
+      expected: 'string',
+      received: 'undefined',
+      path: [Array],
+      message: 'Required'
+    },
+    {
+      code: 'invalid_type',
+      expected: 'string',
+      received: 'undefined',
+      path: [Array],
+      message: 'Required'
+    },
+    {
+      code: 'invalid_type',
+      expected: 'string',
+      received: 'undefined',
+      path: [Array],
+      message: 'Required'
+    }
+  ],
+  addIssue: [Function (anonymous)],
+  addIssues: [Function (anonymous)],
+  errors: [
+    {
+      code: 'invalid_type',
+      expected: 'string',
+      received: 'undefined',
+      path: [Array],
+      message: 'Required'
+    },
+    {
+      code: 'invalid_type',
+      expected: 'string',
+      received: 'undefined',
+      path: [Array],
+      message: 'Required'
+    },
+    {
+      code: 'invalid_type',
+      expected: 'string',
+      received: 'undefined',
+      path: [Array],
+      message: 'Required'
+    },
+    {
+      code: 'invalid_type',
+      expected: 'string',
+      received: 'undefined',
+      path: [Array],
+      message: 'Required'
+    },
+    {
+      code: 'invalid_type',
+      expected: 'string',
+      received: 'undefined',
+      path: [Array],
+      message: 'Required'
+    }
+  ]
+}
+Could not log raw response: ReferenceError: response is not defined
+    at generateAIResponse (/home/runner/workspace/server/openai.ts:112:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async <anonymous> (/home/runner/workspace/server/routes.ts:52:26)
+3:26:51 AM [express] POST /api/chat 200 in 10436ms :: {"guidanceText":"I don't have sufficient autho…
