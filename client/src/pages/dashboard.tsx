@@ -10,6 +10,7 @@ import { useEffect } from "react";
 import Chat from "@/components/Chat";
 import TaskList from "@/components/TaskList";
 import ProjectCard from "@/components/ProjectCard";
+import ucsfSurgicalRobot from "@assets/ucsf_surgical_robot.png";
 
 export default function Dashboard() {
   const { toast } = useToast();
@@ -66,6 +67,33 @@ export default function Dashboard() {
       <div className="mb-8">
         <h2 className="text-2xl font-semibold text-foreground">Research Dashboard</h2>
         <p className="text-muted-foreground">Overview of your research portfolio and activities</p>
+      </div>
+
+      {/* Hero Banner */}
+      <div className="relative max-w-6xl mx-auto mb-8">
+        <div className="relative overflow-hidden rounded-2xl shadow-lg">
+          <img 
+            src={ucsfSurgicalRobot} 
+            alt="UCSF Practitioners with Surgical Robot" 
+            className="w-full h-48 md:h-64 object-cover"
+            data-testid="img-ucsf-surgical-robot"
+          />
+          {/* Dark overlay for text readability */}
+          <div className="absolute inset-0 bg-black/40"></div>
+          {/* Overlay content */}
+          <div className="absolute inset-0 flex items-center justify-end pr-8 md:pr-12">
+            <div className="text-right text-white max-w-lg">
+              <div className="inline-block bg-black/60 backdrop-blur-sm rounded-xl px-6 py-4 shadow-lg ring-1 ring-white/20">
+                <h3 className="text-xl md:text-2xl font-bold mb-2">
+                  Advancing Medical Innovation
+                </h3>
+                <p className="text-sm md:text-base">
+                  Supporting cutting-edge research and breakthrough technologies at UCSF
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Stats Overview */}
