@@ -40,7 +40,7 @@ export default function Sidebar() {
         </div>
 
         {/* User Profile */}
-        <div className="flex items-center gap-3 p-3 bg-secondary rounded-lg mb-6">
+        <div className="flex items-center gap-3 p-3 bg-white border border-gray-200 rounded-lg mb-6">
           <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
             {user?.profileImageUrl ? (
               <img 
@@ -53,13 +53,13 @@ export default function Sidebar() {
             )}
           </div>
           <div className="flex-1">
-            <p className="text-sm font-medium" data-testid="text-user-name">
+            <p className="text-sm font-medium text-black" data-testid="text-user-name">
               {user?.firstName && user?.lastName 
                 ? `Dr. ${user.firstName} ${user.lastName}` 
                 : user?.email?.split('@')[0] || "Researcher"
               }
             </p>
-            <p className="text-xs text-muted-foreground" data-testid="text-user-role">
+            <p className="text-xs text-gray-600" data-testid="text-user-role">
               {user?.role === "pi" ? "Principal Investigator" : "Researcher"}
             </p>
           </div>
