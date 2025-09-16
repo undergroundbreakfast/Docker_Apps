@@ -111,8 +111,31 @@ Output valid JSON only with these exact field names.`;
     const parsed = JSON.parse(content);
     console.log("Parsed OpenAI response:", JSON.stringify(parsed, null, 2));
     
+    // Normalize field names - map common OpenAI field names to our schema
+    const normalized = {
+      ...parsed,
+      checklist: parsed.checklist?.map((item: any) => ({
+        step: item.step || item.item || item.description || item.task || "",
+        ownerRole: item.ownerRole || item.owner || "PI",
+        description: item.description || item.details || undefined,
+        referenceUrl: item.referenceUrl || item.url || undefined,
+        completed: item.completed || false
+      })) || [],
+      tasks: parsed.tasks?.map((task: any) => ({
+        title: task.title || task.name || task.description || "",
+        ownerRole: task.ownerRole || task.owner || "PI", 
+        description: task.description || task.details || undefined,
+        dueDate: task.dueDate || task.deadline || undefined,
+        assignee: task.assignee || undefined,
+        systemOfRecord: task.systemOfRecord || undefined,
+        priority: task.priority || "medium"
+      })) || []
+    };
+    
+    console.log("Normalized response:", JSON.stringify(normalized, null, 2));
+    
     // Validate against schema
-    const validated = structuredOutputSchema.parse(parsed);
+    const validated = structuredOutputSchema.parse(normalized);
     
     // Note: Citations are encouraged but not required for general guidance
     // Only validate if we have context sources available
