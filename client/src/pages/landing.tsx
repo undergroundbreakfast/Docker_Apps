@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import ucsfLogo from "@assets/image_1757975114614.png";
+import ucsfStudents from "@assets/ucsf_students_banner.png";
 
 export default function Landing() {
   const handleLogin = () => {
@@ -27,10 +28,35 @@ export default function Landing() {
             </div>
           </div>
           
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+          <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed mb-12">
             Streamline your research lifecycle with AI-powered guidance for grants, compliance, 
             budgets, and project management at UCSF
           </p>
+          
+          {/* Hero Image Section */}
+          <div className="relative max-w-5xl mx-auto mb-8">
+            <div className="relative overflow-hidden rounded-2xl shadow-2xl">
+              <img 
+                src={ucsfStudents} 
+                alt="UCSF Students and Researchers" 
+                className="w-full h-64 md:h-80 object-cover"
+                data-testid="img-ucsf-students-banner"
+              />
+              {/* Professional overlay with subtle gradient */}
+              <div className="absolute inset-0 bg-gradient-to-r from-primary/20 via-transparent to-primary/20"></div>
+              {/* Overlay content */}
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="text-center text-white px-6">
+                  <h2 className="text-2xl md:text-3xl font-bold mb-3 drop-shadow-lg">
+                    Empowering UCSF Researchers
+                  </h2>
+                  <p className="text-lg md:text-xl opacity-95 drop-shadow-md max-w-2xl">
+                    Join thousands of researchers advancing science with intelligent research management
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Features Grid */}
