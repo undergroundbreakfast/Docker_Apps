@@ -42,17 +42,19 @@ export default function Landing() {
                 className="w-full h-64 md:h-80 object-cover"
                 data-testid="img-ucsf-students-banner"
               />
-              {/* Professional overlay with subtle gradient */}
-              <div className="absolute inset-0 bg-gradient-to-r from-primary/20 via-transparent to-primary/20"></div>
+              {/* Dark overlay for text readability */}
+              <div className="absolute inset-0 bg-black/50"></div>
               {/* Overlay content */}
               <div className="absolute inset-0 flex items-center justify-center">
                 <div className="text-center text-white px-6">
-                  <h2 className="text-2xl md:text-3xl font-bold mb-3 drop-shadow-lg">
-                    Empowering UCSF Researchers
-                  </h2>
-                  <p className="text-lg md:text-xl opacity-95 drop-shadow-md max-w-2xl">
-                    Join thousands of researchers advancing science with intelligent research management
-                  </p>
+                  <div className="inline-block bg-black/60 backdrop-blur-sm rounded-xl px-6 py-4 shadow-lg ring-1 ring-white/20">
+                    <h2 className="text-2xl md:text-3xl font-bold mb-3">
+                      Empowering UCSF Researchers
+                    </h2>
+                    <p className="text-lg md:text-xl max-w-2xl">
+                      Join thousands of researchers advancing science with intelligent research management
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
