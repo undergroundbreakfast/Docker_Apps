@@ -3,9 +3,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import ucsfLogo from "@assets/image_1757975114614.png";
 import ucsfStudents from "@assets/ucsf_students_banner.png";
 
+import { useLocation } from "wouter";
+
 export default function Landing() {
+  const [, setLocation] = useLocation();
+  
   const handleLogin = () => {
-    window.location.href = "/api/login";
+    // For demo: navigate directly to dashboard
+    setLocation("/");
   };
 
   return (
@@ -190,7 +195,7 @@ export default function Landing() {
             <CardHeader>
               <CardTitle className="text-2xl">Ready to streamline your research?</CardTitle>
               <CardDescription className="text-base">
-                Sign in with your UCSF credentials to get started with My Research Assistant
+                Get started with My Research Assistant demo
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -200,11 +205,11 @@ export default function Landing() {
                 className="text-lg px-8 py-3"
                 data-testid="button-login"
               >
-                <i className="fas fa-sign-in-alt mr-2"></i>
-                Sign In to Get Started
+                <i className="fas fa-arrow-right mr-2"></i>
+                Get Started
               </Button>
               <p className="text-xs text-muted-foreground mt-4">
-                Secure authentication powered by UCSF Single Sign-On
+                Experience the UCSF Research Assistant demo
               </p>
             </CardContent>
           </Card>

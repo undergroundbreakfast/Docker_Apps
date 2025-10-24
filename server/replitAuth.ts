@@ -128,6 +128,33 @@ export async function setupAuth(app: Express) {
 }
 
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
+  // Demo mode: bypass authentication with demo user
+  const DEMO_MODE = process.env.DEMO_MODE === 'true' || process.env.NODE_ENV === 'development';
+  
+  if (DEMO_MODE) {
+    // Ensure demo user exists in database
+    await storage.upsertUser({
+      id: 'demo-user',
+      email: 'demo@ucsf.edu',
+      firstName: 'Demo',
+      lastName: 'User',
+      profileImageUrl: null,
+    });
+    
+    // Inject demo user for all requests in demo mode
+    (req as any).user = {
+      claims: {
+        sub: 'demo-user',
+        email: 'demo@ucsf.edu',
+        first_name: 'Demo',
+        last_name: 'User'
+      },
+      access_token: 'demo-token',
+      expires_at: Math.floor(Date.now() / 1000) + 3600
+    };
+    return next();
+  }
+  
   const user = req.user as any;
 
   if (!req.isAuthenticated() || !user.expires_at) {

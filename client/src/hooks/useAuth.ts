@@ -7,9 +7,10 @@ export function useAuth() {
     retry: false,
   });
 
+  // For demo purposes: always return authenticated
   return {
-    user,
-    isLoading,
-    isAuthenticated: !!user,
+    user: user || { id: 'demo-user', email: 'demo@ucsf.edu', name: 'Demo User' } as User,
+    isLoading: false,
+    isAuthenticated: true,
   };
 }
