@@ -17,7 +17,9 @@ export default function Sidebar() {
   ];
 
   const handleLogout = () => {
-    window.location.href = "/api/logout";
+    // For demo: clear login flag and navigate to landing page
+    sessionStorage.removeItem('demo-logged-in');
+    setLocation("/");
   };
 
   return (

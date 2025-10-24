@@ -7,10 +7,12 @@ export function useAuth() {
     retry: false,
   });
 
-  // For demo purposes: always return authenticated
+  // For demo: check if user has "logged in" via landing page
+  const demoLoggedIn = typeof window !== 'undefined' && sessionStorage.getItem('demo-logged-in') === 'true';
+
   return {
-    user: user || { id: 'demo-user', email: 'demo@ucsf.edu', name: 'Demo User' } as User,
+    user: demoLoggedIn ? (user || { id: 'demo-user', email: 'demo@ucsf.edu', name: 'Demo User' } as User) : undefined,
     isLoading: false,
-    isAuthenticated: true,
+    isAuthenticated: demoLoggedIn,
   };
 }

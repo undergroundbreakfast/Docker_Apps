@@ -9,7 +9,8 @@ export default function Landing() {
   const [, setLocation] = useLocation();
   
   const handleLogin = () => {
-    // For demo: navigate directly to dashboard
+    // For demo: set login flag and navigate to dashboard
+    sessionStorage.setItem('demo-logged-in', 'true');
     setLocation("/");
   };
 
