@@ -11,7 +11,8 @@ export default function Landing() {
   const handleLogin = () => {
     // For demo: set login flag and navigate to dashboard
     sessionStorage.setItem('demo-logged-in', 'true');
-    setLocation("/");
+    // Force navigation by reloading or using explicit route
+    window.location.href = "/";
   };
 
   return (

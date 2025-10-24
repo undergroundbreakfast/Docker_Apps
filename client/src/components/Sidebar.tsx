@@ -17,9 +17,9 @@ export default function Sidebar() {
   ];
 
   const handleLogout = () => {
-    // For demo: clear login flag and navigate to landing page
+    // For demo: clear login flag and force reload to landing page
     sessionStorage.removeItem('demo-logged-in');
-    setLocation("/");
+    window.location.href = "/";
   };
 
   return (
