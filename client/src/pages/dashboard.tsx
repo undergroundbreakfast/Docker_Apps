@@ -242,6 +242,75 @@ export default function Dashboard() {
                   <p className="text-xs text-muted-foreground">Review requirements</p>
                 </div>
               </Button>
+
+              <div className="border-t border-border pt-3 mt-3">
+                <p className="text-xs font-medium text-muted-foreground mb-2 px-1">UCSF Resources</p>
+                
+                <Button 
+                  variant="ghost" 
+                  className="w-full justify-start h-auto p-2 mb-1"
+                  onClick={() => window.open('https://rdo.ucsf.edu/', '_blank')}
+                  data-testid="button-rdo-templates"
+                >
+                  <i className="fas fa-external-link-alt text-blue-600 dark:text-blue-400 text-xs mr-2"></i>
+                  <div className="text-left flex-1">
+                    <p className="text-xs font-medium">RDO Grant Templates</p>
+                    <p className="text-xs text-muted-foreground">Research Development Office resources</p>
+                  </div>
+                </Button>
+
+                <Button 
+                  variant="ghost" 
+                  className="w-full justify-start h-auto p-2 mb-1"
+                  onClick={() => window.open('https://pivot.proquest.com/', '_blank')}
+                  data-testid="button-pivot-database"
+                >
+                  <i className="fas fa-external-link-alt text-blue-600 dark:text-blue-400 text-xs mr-2"></i>
+                  <div className="text-left flex-1">
+                    <p className="text-xs font-medium">PIVOT Funding Database</p>
+                    <p className="text-xs text-muted-foreground">Search funding opportunities</p>
+                  </div>
+                </Button>
+
+                <Button 
+                  variant="ghost" 
+                  className="w-full justify-start h-auto p-2 mb-1"
+                  onClick={() => window.open('https://osr.ucsf.edu/', '_blank')}
+                  data-testid="button-osr-contacts"
+                >
+                  <i className="fas fa-external-link-alt text-blue-600 dark:text-blue-400 text-xs mr-2"></i>
+                  <div className="text-left flex-1">
+                    <p className="text-xs font-medium">OSR Contacts</p>
+                    <p className="text-xs text-muted-foreground">Find your Grants Officer</p>
+                  </div>
+                </Button>
+
+                <Button 
+                  variant="ghost" 
+                  className="w-full justify-start h-auto p-2 mb-1"
+                  onClick={() => window.open('https://irb.ucsf.edu/', '_blank')}
+                  data-testid="button-irb-hrpp"
+                >
+                  <i className="fas fa-external-link-alt text-blue-600 dark:text-blue-400 text-xs mr-2"></i>
+                  <div className="text-left flex-1">
+                    <p className="text-xs font-medium">HRPP/IRB Portal</p>
+                    <p className="text-xs text-muted-foreground">Submit protocols & consultations</p>
+                  </div>
+                </Button>
+
+                <Button 
+                  variant="ghost" 
+                  className="w-full justify-start h-auto p-2"
+                  onClick={() => window.open('https://nih.gov/grants-funding', '_blank')}
+                  data-testid="button-nih-deadlines"
+                >
+                  <i className="fas fa-external-link-alt text-blue-600 dark:text-blue-400 text-xs mr-2"></i>
+                  <div className="text-left flex-1">
+                    <p className="text-xs font-medium">NIH Funding Deadlines</p>
+                    <p className="text-xs text-muted-foreground">Current grant opportunities</p>
+                  </div>
+                </Button>
+              </div>
             </CardContent>
           </Card>
         </div>

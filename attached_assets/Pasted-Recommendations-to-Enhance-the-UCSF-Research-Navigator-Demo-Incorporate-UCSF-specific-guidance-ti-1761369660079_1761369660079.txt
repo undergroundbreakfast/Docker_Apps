@@ -1,0 +1,40 @@
+Recommendations to Enhance the UCSF Research Navigator Demo
+
+Incorporate UCSF‑specific guidance & timelines
+
+UCSF’s Office of Sponsored Research (OSR) and the Human Research Protection Program (HRPP) publish detailed guidelines on grant submission timelines, budgeting and IRB processes.  Making the tool reflect these local requirements will demonstrate that it understands UCSF’s environment.
+	•	Show a pre‑award timeline based on OSR recommendations.  For Federal or non‑profit grants, OSR expects researchers to send the final budget and proposal (excluding the research plan) five business days before the sponsor deadline and the research plan three business days before the deadline ￼.  For industry grants, investigators must provide final submission materials and budgets before application and notify the Industry Contracts Division upon submission ￼.  Presenting this timeline as an interactive checklist (with reminders) will show that the tool can guide users through UCSF’s internal deadlines.
+	•	Include PI certification language.  When a principal investigator submits a proposal, they must certify that the information is true and accept responsibility for project management and progress reporting ￼.  A step reminding users of these assurances adds realism and educates new investigators.
+	•	Suggest consultation with OSR Grants Officers and Specialists.  UCSF grants officers are institutional representatives who compile and submit proposals, develop budgets and negotiate awards ￼.  The demo could prompt users to identify their departmental grants officer and display contact information or schedule a meeting.  Highlighting this support role reinforces the collaborative nature of the process.
+
+Provide a robust budgeting tool
+
+Budget preparation is often the most complex part of grant proposals.  UCSF’s OSR and OCTA give extensive guidance on allowed costs and budgeting components.
+	•	Teach the four cost principles—allowable, reasonable, allocable and consistent.  OSR notes that direct costs must be allowable under sponsor terms, reasonable in nature, allocable to the project and treated consistently ￼.  The tool could display these definitions when users enter budget items and flag entries that violate a principle.
+	•	Use UCSF’s budget categories as templates.  The OSR lists standard budget components—personnel (with salary scales from MyReports and the Title Code System), consultants, equipment (defined as items costing $5,000+), materials and supplies, and travel ￼.  Preloaded templates with prompts for each category will help investigators build a compliant budget.  Linking to salary databases for named and to‑be‑named individuals ￼ could make the demo more credible.
+	•	Embed cost calculators for clinical trial budgets.  UCSF’s Office of Clinical Trial Activation explains that trial budgets should consider site administrative fees, per‑patient costs and invoiceable procedures ￼.  It recommends using specific spreadsheets and training modules before budgeting ￼.  The tool could offer a simplified calculator where users input anticipated participant numbers, visits and procedures, and the navigator produces a preliminary budget.  Linking to OCTA’s training (e.g., CTO 204) would demonstrate integration with existing resources.
+	•	Include IRB fee estimators.  The HRPP page lists IRB review fees by study type.  Industry‑funded protocols reviewed by the UCSF IRB cost $3,930 for initial full committee review and $2,140 for renewals ￼, while federally funded UCSF investigator‑initiated protocols incur no charge ￼.  For multi‑site studies where UCSF is the single IRB, per‑site fees apply (e.g., $1,230 initial review per site when UCSF is the primary site) ￼.  A calculator that estimates total IRB fees based on study type and number of sites will help investigators budget accurately.
+
+Guide users through IRB & regulatory requirements
+
+IRB and compliance obligations can confuse new investigators.  The demo should provide targeted guidance and highlight policies.
+	•	Explain the single‑IRB (sIRB) requirement.  UCSF’s HRPP notes that Federal funding applications involving multi‑site research must use a single IRB and that a sIRB consultation is required before submitting an application ￼.  The navigator could prompt users with multi‑site projects to complete the sIRB consultation form and incorporate an IRB plan.  It should also remind them that a sIRB plan must be included in applications due after January 25 2018 ￼.
+	•	List documents needed for IRB submissions and approvals.  Researchers should prepare research protocols, consent forms, continuing review reports and modifications.  The navigator could display checklists of required items and link to relevant UCSF forms (e.g., IRB modification forms, continuing review forms) to streamline the submission process.
+	•	Provide an IRB contacts directory.  HRPP’s fee page states that questions about IRB fees should be directed to their office ￼.  The navigator could integrate a searchable directory of IRB analysts or general contact points to encourage communication.
+
+Connect to funding opportunity resources
+
+Helping investigators find funding strengthens the case for the navigator.
+	•	Link to the Research Development Office (RDO) templates and PIVOT database.  The UCSF Library’s grant guide points researchers to the RDO’s grant templates and the PIVOT database for funding opportunities ￼.  Embedding links or API access (if available) to these resources and summarizing key funding opportunities would add value.
+	•	Display NIH and other federal funding deadlines.  Many investigators rely on NIH for biomedical research support.  A module that pulls current NIH deadlines and news (e.g., from the NIH Guide feed  ￼) could show leadership that the tool helps users stay informed.
+
+Enhance user experience & realism
+	•	Use an intuitive, conversational interface.  Consider implementing a chat‑based assistant that asks a few questions (project type, funding mechanism, single‑ vs multi‑site, clinical trial vs basic research) and tailors the advice.  This reduces cognitive load and demonstrates how an AI navigator can personalize guidance.
+	•	Provide progress tracking across the project life cycle.  The OSR outlines stages such as finding funding, planning the project, developing a budget, compiling the proposal, submitting, negotiating the award and managing the award.  A dashboard that tracks completion of each stage and prompts next steps will reflect this structure.
+	•	Offer data integration with UCSF systems.  For realism, mention potential integration with MyReports for salary confirmation and the Title Code System for salary scales ￼, eProposal/eRA commons for proposal submission, and MyAccess authentication.  Even if these features cannot be built in the demo, describing them shows awareness of institutional systems.
+	•	Use UCSF branding and voice.  Align the visual design with UCSF’s branding guidelines.  Using the same fonts/colors and including the UCSF logo will make the demo look like an official university tool.
+	•	Include caveats and compliance notes.  The IRB fee page reminds investigators that UCSF departments pay IRB fees through the recharge process ￼.  Similarly, OSR warns that once a final budget is submitted, revisions may not be possible ￼.  Including similar warnings or pop‑ups demonstrates the tool’s realism.
+
+Summary
+
+By grounding the demo in UCSF’s published policies and timelines, integrating budgeting and IRB calculators, guiding users through compliance steps and leveraging existing resources (RDO templates, PIVOT), you can create a “Research Navigator” that feels authentic to UCSF leaders.  Emphasizing integration with institutional systems and adopting a clean, conversational interface will make the tool more compelling and showcase its potential to streamline grant and IRB processes for scientists.

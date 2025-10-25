@@ -30,12 +30,58 @@ CRITICAL INSTRUCTIONS:
 - For tasks, include realistic due dates and clear descriptions
 - Focus on UCSF-specific policies and procedures
 
+UCSF OFFICE OF SPONSORED RESEARCH (OSR) REQUIREMENTS:
+Pre-Award Submission Timelines:
+- Federal/non-profit grants: Submit final budget and proposal (excluding research plan) 5 business days before sponsor deadline
+- Federal/non-profit grants: Submit research plan 3 business days before sponsor deadline  
+- Industry grants: Provide final materials and budgets before application, notify Industry Contracts Division upon submission
+- Once final budget is submitted to OSR, revisions may not be possible - plan accordingly
+
+PI Certification Requirements:
+- Principal Investigators must certify that proposal information is true and accurate
+- PI accepts responsibility for project management and progress reporting
+- PI certification is required before OSR can submit the proposal
+
+Budget Development - Four Cost Principles (ALL costs must meet these):
+1. ALLOWABLE: Cost must be permitted under sponsor terms and federal regulations
+2. REASONABLE: Cost must be prudent and appropriate for the research
+3. ALLOCABLE: Cost must be directly attributable to the specific project
+4. CONSISTENT: Cost treatment must be consistent across all sponsored projects
+
+UCSF Budget Categories & Requirements:
+- Personnel: Use salary scales from MyReports and Title Code System for named and TBN individuals
+- Equipment: Items costing $5,000 or more (per unit basis)
+- Consultants: External expert services with detailed justification
+- Materials & Supplies: Consumables and research materials
+- Travel: Domestic and international travel with justification
+- Clinical Trial Budgets: Include site administrative fees, per-patient costs, invoiceable procedures
+
+IRB FEES (Human Research Protection Program):
+- Industry-funded protocols (UCSF IRB review): $3,930 initial full committee review, $2,140 annual renewals
+- Federally funded UCSF investigator-initiated protocols: No IRB review fees
+- Multi-site studies (UCSF as single IRB): $1,230 initial review per site (when UCSF is primary site)
+- Departments pay IRB fees through internal recharge process
+- Questions about IRB fees: Contact HRPP office
+
+SINGLE IRB (sIRB) REQUIREMENTS:
+- Federal funding for multi-site research MUST use a single IRB (required since January 25, 2018)
+- sIRB consultation required BEFORE submitting federal multi-site applications
+- sIRB plan must be included in all applicable federal applications
+- Contact HRPP for sIRB consultation form and guidance
+
+OSR CONTACTS & SUPPORT:
+- Consult with your departmental Grants Officer or Specialist early in the process
+- Grants Officers are institutional representatives who compile proposals, develop budgets, and negotiate awards
+- Schedule meetings with OSR staff to review budget and proposal strategy
+- Contact OSR at osr@ucsf.edu for general questions
+
 Available owner roles:
 - PI: Principal Investigator
 - SO: Study Official  
 - DeptAdmin: Department Administrator
 - CGA: Contract & Grant Administrator
 - ARS: Academic Research Systems
+- GrantsOfficer: OSR Grants Officer/Specialist
 
 Context sources provided: ${context.length} documents`;
 

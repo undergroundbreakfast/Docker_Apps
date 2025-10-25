@@ -257,7 +257,7 @@ export type RagDocument = typeof ragDocuments.$inferSelect;
 export const checklistItemSchema = z.object({
   step: z.string(),
   description: z.string().optional(),
-  ownerRole: z.enum(["PI", "SO", "DeptAdmin", "CGA", "ARS"]),
+  ownerRole: z.enum(["PI", "SO", "DeptAdmin", "CGA", "ARS", "GrantsOfficer"]),
   referenceUrl: z.string().optional(),
   completed: z.boolean().default(false),
 });
@@ -267,7 +267,7 @@ export const taskOutputSchema = z.object({
   description: z.string().optional(),
   dueDate: z.string().optional(), // YYYY-MM-DD format
   assignee: z.string().optional(),
-  ownerRole: z.enum(["PI", "SO", "DeptAdmin", "CGA", "ARS"]),
+  ownerRole: z.enum(["PI", "SO", "DeptAdmin", "CGA", "ARS", "GrantsOfficer"]),
   systemOfRecord: z.string().optional(),
   priority: z.enum(["low", "medium", "high", "urgent"]).default("medium"),
 });
