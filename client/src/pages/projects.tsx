@@ -10,12 +10,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import ProjectCard from "@/components/ProjectCard";
+import NewProjectDialog from "@/components/NewProjectDialog";
 import type { Project } from "@shared/schema";
 
 export default function Projects() {
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [showNewProjectDialog, setShowNewProjectDialog] = useState(false);
   
   const { data: projects, isLoading, error } = useQuery<Project[]>({
     queryKey: ["/api/projects"],
@@ -80,7 +82,7 @@ export default function Projects() {
             <h2 className="text-2xl font-semibold text-foreground">Research Projects</h2>
             <p className="text-muted-foreground">Manage your research portfolio and track project progress</p>
           </div>
-          <Button data-testid="button-new-project">
+          <Button onClick={() => setShowNewProjectDialog(true)} data-testid="button-new-project">
             <i className="fas fa-plus mr-2"></i>
             New Project
           </Button>
@@ -184,7 +186,7 @@ export default function Projects() {
               }
             </p>
             {!searchTerm && statusFilter === "all" && (
-              <Button data-testid="button-create-first-project">
+              <Button onClick={() => setShowNewProjectDialog(true)} data-testid="button-create-first-project">
                 <i className="fas fa-plus mr-2"></i>
                 Create Your First Project
               </Button>
@@ -205,6 +207,12 @@ export default function Projects() {
           Showing {filteredProjects.length} of {projects?.length || 0} projects
         </div>
       )}
+
+      {/* New Project Dialog */}
+      <NewProjectDialog 
+        open={showNewProjectDialog} 
+        onOpenChange={setShowNewProjectDialog}
+      />
     </div>
   );
 }

@@ -1,8 +1,30 @@
+import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { Project } from "@shared/schema";
+import { Trash2, MoreVertical } from "lucide-react";
 
 interface ProjectCardProps {
   project: Project;
@@ -10,6 +32,8 @@ interface ProjectCardProps {
 }
 
 export default function ProjectCard({ project, showDetails = false }: ProjectCardProps) {
+  const { toast } = useToast();
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const getStatusColor = (status: string) => {
     switch (status) {
       case "active":
@@ -52,6 +76,34 @@ export default function ProjectCard({ project, showDetails = false }: ProjectCar
   };
 
   const budgetUtilization = project.budgetUtilization ? parseFloat(project.budgetUtilization.toString()) : 0;
+
+  const deleteMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest(`/api/projects/${project.id}`, {
+        method: "DELETE",
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/projects"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/portfolio"] });
+      toast({
+        title: "Project Deleted",
+        description: "The project has been removed from your portfolio.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete project",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleDelete = () => {
+    deleteMutation.mutate();
+    setShowDeleteDialog(false);
+  };
 
   return (
     <Card className="hover-lift h-full" data-testid={`project-card-${project.id}`}>
@@ -147,14 +199,37 @@ export default function ProjectCard({ project, showDetails = false }: ProjectCar
           >
             View Details
           </Button>
-          <Button 
-            variant="ghost"
-            size="sm"
-            className="px-2"
-            data-testid={`button-project-menu-${project.id}`}
-          >
-            <i className="fas fa-external-link-alt text-xs"></i>
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button 
+                variant="ghost"
+                size="sm"
+                className="px-2"
+                data-testid={`button-project-menu-${project.id}`}
+              >
+                <MoreVertical className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem data-testid={`menu-edit-project-${project.id}`}>
+                <i className="fas fa-edit mr-2"></i>
+                Edit Project
+              </DropdownMenuItem>
+              <DropdownMenuItem data-testid={`menu-duplicate-project-${project.id}`}>
+                <i className="fas fa-copy mr-2"></i>
+                Duplicate
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={() => setShowDeleteDialog(true)}
+                className="text-destructive focus:text-destructive"
+                data-testid={`menu-delete-project-${project.id}`}
+              >
+                <Trash2 className="h-4 w-4 mr-2" />
+                Delete Project
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
 
         {/* Additional Status Indicators */}
@@ -169,6 +244,32 @@ export default function ProjectCard({ project, showDetails = false }: ProjectCar
           </div>
         )}
       </CardContent>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <AlertDialogContent data-testid={`dialog-delete-project-${project.id}`}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Project?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete "{project.title}"? This action cannot be undone. 
+              All associated tasks, compliance items, and budget data will also be removed.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid={`button-cancel-delete-${project.id}`}>
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDelete}
+              disabled={deleteMutation.isPending}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              data-testid={`button-confirm-delete-${project.id}`}
+            >
+              {deleteMutation.isPending ? "Deleting..." : "Delete Project"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 }
