@@ -79,9 +79,7 @@ export default function ProjectCard({ project, showDetails = false }: ProjectCar
 
   const deleteMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest(`/api/projects/${project.id}`, {
-        method: "DELETE",
-      });
+      return await apiRequest("DELETE", `/api/projects/${project.id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/projects"] });

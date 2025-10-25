@@ -151,16 +151,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/projects', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const projectData = insertProjectSchema.parse({
+      console.log("[DEBUG] Creating project with data:", req.body);
+      
+      // Convert date strings to Date objects before validation
+      const bodyWithDates = {
         ...req.body,
+        startDate: req.body.startDate ? new Date(req.body.startDate) : undefined,
+        endDate: req.body.endDate ? new Date(req.body.endDate) : undefined,
         piId: userId,
-      });
+      };
+      
+      const projectData = insertProjectSchema.parse(bodyWithDates);
+      console.log("[DEBUG] Parsed project data:", projectData);
       
       const project = await storage.createProject(projectData);
+      console.log("[DEBUG] Project created successfully:", project.id);
       res.json(project);
     } catch (error) {
       console.error("Error creating project:", error);
-      res.status(500).json({ message: "Failed to create project" });
+      if (error instanceof Error) {
+        console.error("Error stack:", error.stack);
+        console.error("Error message:", error.message);
+      }
+      res.status(500).json({ message: "Failed to create project", error: error instanceof Error ? error.message : "Unknown error" });
     }
   });
 

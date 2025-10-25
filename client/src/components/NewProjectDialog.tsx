@@ -34,14 +34,15 @@ import { useToast } from "@/hooks/use-toast";
 import { insertProjectSchema } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 
-const formSchema = insertProjectSchema.extend({
+const formSchema = z.object({
   title: z.string().min(1, "Title is required").max(255),
   description: z.string().optional(),
+  status: z.string().default("active"),
   projectType: z.string().optional(),
-  totalBudget: z.string().optional().transform(val => val ? val : undefined),
+  totalBudget: z.string().optional(),
   startDate: z.string().optional(),
   endDate: z.string().optional(),
-}).omit({ piId: true });
+});
 
 type FormValues = z.infer<typeof formSchema>;
 
@@ -68,10 +69,16 @@ export default function NewProjectDialog({ open, onOpenChange }: NewProjectDialo
 
   const createMutation = useMutation({
     mutationFn: async (data: FormValues) => {
-      return await apiRequest("/api/projects", {
-        method: "POST",
-        body: JSON.stringify(data),
-      });
+      // Send form data directly - backend will convert dates
+      const projectData: any = {
+        ...data,
+        description: data.description || undefined,
+        projectType: data.projectType || undefined,
+        totalBudget: data.totalBudget || undefined,
+        startDate: data.startDate || undefined,
+        endDate: data.endDate || undefined,
+      };
+      return await apiRequest("POST", "/api/projects", projectData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/projects"] });
