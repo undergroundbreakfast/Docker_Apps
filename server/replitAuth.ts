@@ -8,6 +8,7 @@ import memoize from "memoizee";
 import connectPg from "connect-pg-simple";
 import MemoryStore from "memorystore";
 import { storage } from "./storage";
+import { pool } from "./db";
 
 if (!process.env.REPLIT_DOMAINS) {
   throw new Error("Environment variable REPLIT_DOMAINS not provided");
@@ -35,10 +36,10 @@ export function getSession() {
       checkPeriod: sessionTtl,
     });
   } else {
-    // Use PostgreSQL store for production
+    // Use PostgreSQL store for production - REUSE the existing pool to avoid connection exhaustion
     const pgStore = connectPg(session);
     sessionStore = new pgStore({
-      conString: process.env.DATABASE_URL,
+      pool: pool, // Reuse the existing database pool instead of creating a new one
       createTableIfMissing: false,
       ttl: sessionTtl,
       tableName: "sessions",
