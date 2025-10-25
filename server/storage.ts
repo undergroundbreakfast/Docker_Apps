@@ -36,6 +36,7 @@ export interface IStorage {
   getProjects(userId: string): Promise<Project[]>;
   getProject(id: string): Promise<Project | undefined>;
   updateProject(id: string, updates: Partial<InsertProject>): Promise<Project>;
+  deleteProject(id: string): Promise<void>;
   
   // Task operations
   createTask(task: InsertTask): Promise<Task>;
@@ -122,6 +123,12 @@ export class DatabaseStorage implements IStorage {
       .where(eq(projects.id, id))
       .returning();
     return updatedProject;
+  }
+
+  async deleteProject(id: string): Promise<void> {
+    await db
+      .delete(projects)
+      .where(eq(projects.id, id));
   }
 
   // Task operations
