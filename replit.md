@@ -4,6 +4,43 @@ My Research Assistant is a comprehensive AI-powered web application designed for
 
 The application provides intelligent guidance through AI-powered chat interactions, automated compliance tracking, budget calculation tools, and deadline management. It aims to reduce administrative burden on researchers while ensuring compliance with institutional and federal requirements.
 
+# Recent Changes
+
+## UCSF-Specific Enhancements (October 2025)
+Based on reviewer feedback, the following UCSF-specific features were added to enhance the demo:
+
+### AI System Intelligence
+- Enhanced system prompts with comprehensive UCSF guidance including:
+  - OSR pre-award timelines (5 business days for budget/proposal, 3 days for research plan)
+  - PI certification requirements and responsibilities
+  - Four cost principles (Allowable, Reasonable, Allocable, Consistent)
+  - IRB fee schedules and multi-site (sIRB) requirements
+  - OSR Grants Officer consultation recommendations
+
+### Budget Planning Tools
+- **Cost Principles Card**: Prominent display of UCSF's four cost principles with definitions
+- **IRB Fee Calculator**: Accurate UCSF HRPP fee estimation
+  - Industry-funded: $3,930 initial full committee review, $2,140 annual renewals
+  - Federal investigator-initiated: No fees
+  - Multi-site studies (UCSF as sIRB): $1,230 per participating site
+- **OSR Timeline Calculator**: Pre-award deadline tracking tool showing:
+  - Budget/proposal submission deadlines (5 business days before sponsor deadline)
+  - Research plan submission deadlines (3 business days before sponsor deadline)
+  - PI certification and OSR consultation reminders
+  - Visual timeline with upcoming deadline alerts
+
+### UCSF Resource Integration
+Dashboard Quick Actions now includes direct links to:
+- RDO Grant Templates (Research Development Office)
+- PIVOT Funding Database
+- OSR Contacts (Find your Grants Officer)
+- HRPP/IRB Portal (Protocol submissions and sIRB consultations)
+- NIH Funding Deadlines
+
+### Schema Updates
+- Added "GrantsOfficer" as a valid owner role for tasks and checklist items
+- Supports delegation to OSR Grants Officers and Specialists
+
 # User Preferences
 
 Preferred communication style: Simple, everyday language.
