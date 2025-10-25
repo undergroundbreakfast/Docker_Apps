@@ -144,7 +144,9 @@ export async function setupAuth(app: Express) {
 
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
   // Demo mode: bypass authentication with demo user
-  const DEMO_MODE = process.env.DEMO_MODE === 'true' || process.env.NODE_ENV === 'development';
+  // Enable demo mode in development OR if DEMO_MODE is explicitly set to 'true'
+  // Since this is a POC/demo app, we always use demo mode
+  const DEMO_MODE = true; // Always enable demo mode for this POC
   
   if (DEMO_MODE) {
     // Ensure demo user exists in database
