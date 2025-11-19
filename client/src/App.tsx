@@ -11,6 +11,7 @@ import Projects from "@/pages/projects";
 import Compliance from "@/pages/compliance";
 import Deadlines from "@/pages/deadlines";
 import Budget from "@/pages/budget";
+import GrantGenerator from "@/pages/grant-generator";
 import Layout from "@/components/Layout";
 import NotFound from "@/pages/not-found";
 
@@ -40,6 +41,7 @@ function Router() {
           <Route path="/compliance" component={Compliance} />
           <Route path="/deadlines" component={Deadlines} />
           <Route path="/budget" component={Budget} />
+          <Route path="/grant-generator" component={GrantGenerator} />
         </Layout>
       )}
       <Route component={NotFound} />

@@ -14,6 +14,7 @@ export default function Sidebar() {
     { path: "/compliance", icon: "fas fa-clipboard-check", label: "Compliance", active: location === "/compliance" },
     { path: "/deadlines", icon: "fas fa-calendar-alt", label: "Deadlines", active: location === "/deadlines" },
     { path: "/budget", icon: "fas fa-calculator", label: "Budget Tools", active: location === "/budget" },
+    { path: "/grant-generator", icon: "fas fa-file-alt", label: "Grant Generator", active: location === "/grant-generator" },
   ];
 
   const handleLogout = () => {

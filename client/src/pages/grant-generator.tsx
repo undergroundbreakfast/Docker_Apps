@@ -1,0 +1,269 @@
+import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Separator } from "@/components/ui/separator";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import { FileText, Download, Sparkles, BookOpen } from "lucide-react";
+
+export default function GrantGenerator() {
+  const { toast } = useToast();
+  const [selectedProjectId, setSelectedProjectId] = useState<string>("");
+  const [additionalInstructions, setAdditionalInstructions] = useState<string>("");
+  const [generatedGrant, setGeneratedGrant] = useState<any>(null);
+
+  const { data: projects, isLoading: projectsLoading } = useQuery({
+    queryKey: ["/api/projects"],
+  });
+
+  const generateMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/grant/generate", {
+        projectId: selectedProjectId || undefined,
+        additionalInstructions: additionalInstructions || undefined,
+      });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setGeneratedGrant(data);
+      toast({
+        title: "Grant Generated Successfully",
+        description: "Your NIH R01 grant application has been created.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Generation Failed",
+        description: error.message || "Failed to generate grant application",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleDownloadPDF = async () => {
+    if (!generatedGrant) return;
+
+    try {
+      const response = await fetch("/api/grant/export-pdf", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(generatedGrant),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to export PDF");
+      }
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `grant-application-${Date.now()}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+
+      toast({
+        title: "PDF Downloaded",
+        description: "Your grant application PDF has been downloaded.",
+      });
+    } catch (error) {
+      toast({
+        title: "Export Failed",
+        description: "Failed to export grant application as PDF",
+        variant: "destructive",
+      });
+    }
+  };
+
+  return (
+    <div className="p-6 max-w-7xl mx-auto">
+      {/* Header */}
+      <div className="mb-8">
+        <div className="flex items-center gap-3 mb-2">
+          <FileText className="h-8 w-8 text-primary" />
+          <h2 className="text-2xl font-semibold text-foreground">Grant Application Generator</h2>
+        </div>
+        <p className="text-muted-foreground">
+          Generate professional NIH R01 grant applications powered by AI
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Input Section */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Configuration</CardTitle>
+            <CardDescription>
+              Select a project or provide custom instructions to generate your grant application
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {/* Project Selection */}
+            <div className="space-y-2">
+              <Label htmlFor="project-select">Select Project (Optional)</Label>
+              {projectsLoading ? (
+                <Skeleton className="h-10 w-full" />
+              ) : (
+                <Select value={selectedProjectId} onValueChange={setSelectedProjectId}>
+                  <SelectTrigger id="project-select" data-testid="select-project">
+                    <SelectValue placeholder="Choose a project..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">None (Custom Grant)</SelectItem>
+                    {Array.isArray(projects) && projects.map((project: any) => (
+                      <SelectItem key={project.id} value={project.id}>
+                        {project.title}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+              <p className="text-xs text-muted-foreground">
+                Selecting a project will automatically include its budget, compliance, and details
+              </p>
+            </div>
+
+            <Separator />
+
+            {/* Additional Instructions */}
+            <div className="space-y-2">
+              <Label htmlFor="instructions">Additional Instructions</Label>
+              <Textarea
+                id="instructions"
+                data-testid="input-instructions"
+                placeholder="E.g., Focus on cardiovascular research, include diversity initiatives, emphasize innovation in methodology..."
+                value={additionalInstructions}
+                onChange={(e) => setAdditionalInstructions(e.target.value)}
+                rows={6}
+                className="resize-none"
+              />
+              <p className="text-xs text-muted-foreground">
+                Provide any specific focus areas, requirements, or customizations
+              </p>
+            </div>
+
+            {/* Generate Button */}
+            <Button
+              onClick={() => generateMutation.mutate()}
+              disabled={generateMutation.isPending}
+              className="w-full"
+              size="lg"
+              data-testid="button-generate"
+            >
+              {generateMutation.isPending ? (
+                <>
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                  Generating...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="mr-2 h-4 w-4" />
+                  Generate Grant Application
+                </>
+              )}
+            </Button>
+
+            {/* Info Box */}
+            <Card className="bg-primary/5 border-primary/20">
+              <CardContent className="pt-4">
+                <div className="flex gap-3">
+                  <BookOpen className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium">NIH R01 Format</p>
+                    <p className="text-xs text-muted-foreground">
+                      This tool generates grant applications following NIH R01 guidelines including
+                      Specific Aims, Significance, Innovation, and Approach sections.
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </CardContent>
+        </Card>
+
+        {/* Preview Section */}
+        <Card className="lg:sticky lg:top-6 lg:h-fit">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle>Preview</CardTitle>
+                <CardDescription>Generated grant application content</CardDescription>
+              </div>
+              {generatedGrant && (
+                <Button
+                  onClick={handleDownloadPDF}
+                  variant="outline"
+                  size="sm"
+                  data-testid="button-download-pdf"
+                >
+                  <Download className="mr-2 h-4 w-4" />
+                  Download PDF
+                </Button>
+              )}
+            </div>
+          </CardHeader>
+          <CardContent>
+            {!generatedGrant ? (
+              <div className="flex flex-col items-center justify-center py-12 text-center">
+                <FileText className="h-16 w-16 text-muted-foreground/30 mb-4" />
+                <p className="text-sm text-muted-foreground">
+                  No grant generated yet. Configure your settings and click Generate to begin.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-6 max-h-[600px] overflow-y-auto pr-2">
+                {/* Title */}
+                <div>
+                  <h3 className="text-lg font-semibold mb-2" data-testid="text-grant-title">
+                    {generatedGrant.projectTitle}
+                  </h3>
+                  <div className="flex gap-2 flex-wrap">
+                    <span className="text-xs px-2 py-1 bg-primary/10 text-primary rounded">
+                      {generatedGrant.activityCode}
+                    </span>
+                    <span className="text-xs px-2 py-1 bg-secondary/50 rounded">
+                      {generatedGrant.projectPeriod}
+                    </span>
+                    <span className="text-xs px-2 py-1 bg-green-100 text-green-700 rounded">
+                      {generatedGrant.requestedDirectCosts}
+                    </span>
+                  </div>
+                </div>
+
+                <Separator />
+
+                {/* Sections */}
+                <Section title="Principal Investigator" content={generatedGrant.principalInvestigator} />
+                <Section title="Department" content={generatedGrant.department} />
+                <Section title="Project Summary" content={generatedGrant.projectSummary} />
+                <Section title="Project Narrative" content={generatedGrant.projectNarrative} />
+                <Section title="Specific Aims" content={generatedGrant.specificAims} />
+                <Section title="Significance" content={generatedGrant.significance} />
+                <Section title="Innovation" content={generatedGrant.innovation} />
+                <Section title="Approach" content={generatedGrant.approach} />
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function Section({ title, content }: { title: string; content: string }) {
+  return (
+    <div className="space-y-2">
+      <h4 className="text-sm font-semibold text-foreground">{title}</h4>
+      <p className="text-sm text-muted-foreground whitespace-pre-wrap">{content}</p>
+    </div>
+  );
+}
