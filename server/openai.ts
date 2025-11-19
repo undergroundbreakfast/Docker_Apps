@@ -309,6 +309,22 @@ const grantApplicationSchema = z.object({
 
 export type GrantApplication = z.infer<typeof grantApplicationSchema>;
 
+// Helper function to convert any type to string
+function normalizeToString(value: any): string {
+  if (typeof value === "string") {
+    return value;
+  }
+  if (Array.isArray(value)) {
+    return value.map(item => normalizeToString(item)).join("\n\n");
+  }
+  if (typeof value === "object" && value !== null) {
+    return Object.entries(value)
+      .map(([key, val]) => `${key}: ${normalizeToString(val)}`)
+      .join("\n\n");
+  }
+  return String(value);
+}
+
 export async function generateGrantApplication(params: {
   projectData?: any;
   budgetData?: any;
@@ -326,7 +342,12 @@ GUIDELINES:
 - Address significance, innovation, and approach comprehensively
 - Ensure all sections are cohesive and support the central hypothesis
 - Use realistic budget justifications based on provided data
-- Include considerations for diversity, equity, and reproducibility where appropriate`;
+- Include considerations for diversity, equity, and reproducibility where appropriate
+
+OUTPUT FORMAT:
+- Return your response as a JSON object with the following fields: projectTitle, activityCode, projectPeriod, requestedDirectCosts, principalInvestigator, department, projectSummary, projectNarrative, specificAims, significance, innovation, approach
+- ALL fields must be strings (not arrays or objects)
+- For multi-part sections like Specific Aims or Approach, write them as continuous prose with paragraph breaks`;
 
   const userPrompt = `Generate a complete NIH R01 grant application with the following information:
 
@@ -353,45 +374,46 @@ ${userInstructions}
 Please generate a complete, professional R01 grant application following NIH guidelines. Make it compelling, scientifically rigorous, and ready for submission.`;
 
   try {
-    const completion = await openai.beta.chat.completions.parse({
-      model: "gpt-4o-2024-08-06",
+    console.log("Generating grant application with OpenAI...");
+    
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: userPrompt }
       ],
-      response_format: { type: "json_schema", json_schema: {
-        name: "grant_application",
-        strict: true,
-        schema: {
-          type: "object",
-          properties: {
-            projectTitle: { type: "string" },
-            activityCode: { type: "string" },
-            projectPeriod: { type: "string" },
-            requestedDirectCosts: { type: "string" },
-            principalInvestigator: { type: "string" },
-            department: { type: "string" },
-            projectSummary: { type: "string" },
-            projectNarrative: { type: "string" },
-            specificAims: { type: "string" },
-            significance: { type: "string" },
-            innovation: { type: "string" },
-            approach: { type: "string" }
-          },
-          required: ["projectTitle", "activityCode", "projectPeriod", "requestedDirectCosts", "principalInvestigator", "department", "projectSummary", "projectNarrative", "specificAims", "significance", "innovation", "approach"],
-          additionalProperties: false
-        }
-      }},
+      response_format: { type: "json_object" },
       temperature: 0.7,
       max_tokens: 4000,
     });
 
-    const parsedResponse = completion.choices[0].message.parsed;
-    if (!parsedResponse) {
-      throw new Error("Failed to parse grant application response");
+    const content = response.choices[0]?.message?.content;
+    if (!content) {
+      throw new Error("No response content from OpenAI");
     }
 
-    return grantApplicationSchema.parse(parsedResponse);
+    const parsed = JSON.parse(content);
+    console.log("Raw OpenAI response:", JSON.stringify(parsed, null, 2));
+    
+    // Normalize arrays/objects to strings
+    const normalized = {
+      projectTitle: parsed.projectTitle || "Untitled Research Project",
+      activityCode: parsed.activityCode || "R01",
+      projectPeriod: parsed.projectPeriod || "5 years",
+      requestedDirectCosts: parsed.requestedDirectCosts || "$250,000/year",
+      principalInvestigator: parsed.principalInvestigator || "Principal Investigator",
+      department: parsed.department || "Research Department",
+      projectSummary: normalizeToString(parsed.projectSummary),
+      projectNarrative: normalizeToString(parsed.projectNarrative),
+      specificAims: normalizeToString(parsed.specificAims),
+      significance: normalizeToString(parsed.significance),
+      innovation: normalizeToString(parsed.innovation),
+      approach: normalizeToString(parsed.approach),
+    };
+    
+    console.log("Grant application generated and normalized successfully");
+    
+    return grantApplicationSchema.parse(normalized);
   } catch (error) {
     console.error("Error generating grant application:", error);
     throw error;

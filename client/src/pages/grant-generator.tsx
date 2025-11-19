@@ -13,7 +13,7 @@ import { FileText, Download, Sparkles, BookOpen } from "lucide-react";
 
 export default function GrantGenerator() {
   const { toast } = useToast();
-  const [selectedProjectId, setSelectedProjectId] = useState<string>("");
+  const [selectedProjectId, setSelectedProjectId] = useState<string>("none");
   const [additionalInstructions, setAdditionalInstructions] = useState<string>("");
   const [generatedGrant, setGeneratedGrant] = useState<any>(null);
 
@@ -24,7 +24,7 @@ export default function GrantGenerator() {
   const generateMutation = useMutation({
     mutationFn: async () => {
       const response = await apiRequest("POST", "/api/grant/generate", {
-        projectId: selectedProjectId || undefined,
+        projectId: selectedProjectId !== "none" ? selectedProjectId : undefined,
         additionalInstructions: additionalInstructions || undefined,
       });
       return response.json();
@@ -118,7 +118,7 @@ export default function GrantGenerator() {
                     <SelectValue placeholder="Choose a project..." />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">None (Custom Grant)</SelectItem>
+                    <SelectItem value="none">None (Custom Grant)</SelectItem>
                     {Array.isArray(projects) && projects.map((project: any) => (
                       <SelectItem key={project.id} value={project.id}>
                         {project.title}
