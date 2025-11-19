@@ -2,9 +2,10 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { generateAIResponse, tools } from "./openai";
+import { generateAIResponse, generateGrantApplication, tools } from "./openai";
 import { ragSystem } from "./rag";
 import { generateExport } from "./exports";
+import { generateGrantPDF } from "./pdfExport";
 import { z } from "zod";
 import { 
   insertProjectSchema, 
@@ -362,6 +363,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error generating export:", error);
       res.status(500).json({ message: "Failed to generate export" });
+    }
+  });
+
+  // Grant Generation routes
+  app.post('/api/grant/generate', isAuthenticated, async (req: any, res) => {
+    try {
+      const { projectId, additionalInstructions } = req.body;
+      const userId = req.user.claims.sub;
+
+      // Fetch project data if projectId provided
+      let projectData, budgetData, complianceData;
+      if (projectId) {
+        projectData = await storage.getProject(projectId);
+        budgetData = await storage.getBudgetLines(projectId);
+        complianceData = await storage.getComplianceItems(projectId);
+      }
+
+      // Generate grant application using OpenAI
+      const grantApplication = await generateGrantApplication({
+        projectData,
+        budgetData,
+        complianceData,
+        userInstructions: additionalInstructions,
+      });
+
+      res.json(grantApplication);
+    } catch (error) {
+      console.error("Error generating grant application:", error);
+      res.status(500).json({ 
+        message: "Failed to generate grant application",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  app.post('/api/grant/export-pdf', isAuthenticated, async (req, res) => {
+    try {
+      const grantData = req.body;
+      
+      // Generate PDF
+      const pdfDoc = generateGrantPDF(grantData);
+      
+      // Set headers for PDF download
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="grant-application-${Date.now()}.pdf"`);
+      
+      // Pipe PDF to response
+      pdfDoc.pipe(res);
+    } catch (error) {
+      console.error("Error exporting grant PDF:", error);
+      res.status(500).json({ message: "Failed to export grant PDF" });
     }
   });
 

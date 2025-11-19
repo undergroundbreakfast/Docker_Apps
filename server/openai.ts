@@ -290,3 +290,110 @@ export const tools = [
     },
   },
 ];
+
+// Grant application generation schema
+const grantApplicationSchema = z.object({
+  projectTitle: z.string(),
+  activityCode: z.string(),
+  projectPeriod: z.string(),
+  requestedDirectCosts: z.string(),
+  principalInvestigator: z.string(),
+  department: z.string(),
+  projectSummary: z.string(),
+  projectNarrative: z.string(),
+  specificAims: z.string(),
+  significance: z.string(),
+  innovation: z.string(),
+  approach: z.string(),
+});
+
+export type GrantApplication = z.infer<typeof grantApplicationSchema>;
+
+export async function generateGrantApplication(params: {
+  projectData?: any;
+  budgetData?: any;
+  complianceData?: any;
+  userInstructions?: string;
+}): Promise<GrantApplication> {
+  const { projectData, budgetData, complianceData, userInstructions } = params;
+
+  const systemPrompt = `You are an expert grant writer specializing in NIH R01 applications. Generate a comprehensive, professional NIH R01-style grant application based on the provided project information.
+
+GUIDELINES:
+- Follow NIH R01 format and structure exactly
+- Use professional, scientific language appropriate for peer review
+- Include specific methodologies, timelines, and deliverables
+- Address significance, innovation, and approach comprehensively
+- Ensure all sections are cohesive and support the central hypothesis
+- Use realistic budget justifications based on provided data
+- Include considerations for diversity, equity, and reproducibility where appropriate`;
+
+  const userPrompt = `Generate a complete NIH R01 grant application with the following information:
+
+${projectData ? `Project Information:
+- Title: ${projectData.title || 'Not specified'}
+- Description: ${projectData.description || 'Not specified'}
+- Type: ${projectData.projectType || 'R01 - Research Project Grant'}
+- Budget: ${projectData.totalBudget ? `$${projectData.totalBudget}` : 'Not specified'}
+- Timeline: ${projectData.startDate && projectData.endDate ? `${new Date(projectData.startDate).toLocaleDateString()} to ${new Date(projectData.endDate).toLocaleDateString()}` : 'Not specified'}
+` : ''}
+
+${budgetData && budgetData.length > 0 ? `Budget Lines:
+${budgetData.map((b: any) => `- ${b.category}: ${b.description} - $${b.amount} ${b.basis || ''}`).join('\n')}
+` : ''}
+
+${complianceData && complianceData.length > 0 ? `Compliance & Regulatory:
+${complianceData.map((c: any) => `- ${c.requirementType}: ${c.description || c.title}`).join('\n')}
+` : ''}
+
+${userInstructions ? `Additional Instructions:
+${userInstructions}
+` : ''}
+
+Please generate a complete, professional R01 grant application following NIH guidelines. Make it compelling, scientifically rigorous, and ready for submission.`;
+
+  try {
+    const completion = await openai.beta.chat.completions.parse({
+      model: "gpt-4o-2024-08-06",
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userPrompt }
+      ],
+      response_format: { type: "json_schema", json_schema: {
+        name: "grant_application",
+        strict: true,
+        schema: {
+          type: "object",
+          properties: {
+            projectTitle: { type: "string" },
+            activityCode: { type: "string" },
+            projectPeriod: { type: "string" },
+            requestedDirectCosts: { type: "string" },
+            principalInvestigator: { type: "string" },
+            department: { type: "string" },
+            projectSummary: { type: "string" },
+            projectNarrative: { type: "string" },
+            specificAims: { type: "string" },
+            significance: { type: "string" },
+            innovation: { type: "string" },
+            approach: { type: "string" }
+          },
+          required: ["projectTitle", "activityCode", "projectPeriod", "requestedDirectCosts", "principalInvestigator", "department", "projectSummary", "projectNarrative", "specificAims", "significance", "innovation", "approach"],
+          additionalProperties: false
+        }
+      }},
+      temperature: 0.7,
+      max_tokens: 4000,
+    });
+
+    const parsedResponse = completion.choices[0].message.parsed;
+    if (!parsedResponse) {
+      throw new Error("Failed to parse grant application response");
+    }
+
+    return grantApplicationSchema.parse(parsedResponse);
+  } catch (error) {
+    console.error("Error generating grant application:", error);
+    throw error;
+  }
+}
