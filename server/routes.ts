@@ -6,6 +6,7 @@ import { generateAIResponse, generateGrantApplication, tools, AIResponseError, N
 import { ragSystem } from "./rag";
 import { generateExport } from "./exports";
 import { generateGrantPDF } from "./pdfExport";
+import { generateBudgetExcel, generateBudgetPDF } from "./budgetExport";
 import { z, ZodError } from "zod";
 import { 
   insertProjectSchema, 
@@ -363,6 +364,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error generating export:", error);
       res.status(500).json({ message: "Failed to generate export" });
+    }
+  });
+
+  // Budget Export routes
+  app.post('/api/budget/export-excel', isAuthenticated, async (req, res) => {
+    try {
+      const { budgetLines, projectTitle, projectId } = req.body;
+      
+      if (!budgetLines || !Array.isArray(budgetLines)) {
+        return res.status(400).json({ message: "Budget lines are required" });
+      }
+
+      const workbook = await generateBudgetExcel({
+        projectTitle,
+        projectId,
+        budgetLines,
+      });
+
+      const buffer = await workbook.xlsx.writeBuffer();
+      
+      res.setHeader('Content-Disposition', `attachment; filename="budget-${Date.now()}.xlsx"`);
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      res.send(buffer);
+    } catch (error) {
+      console.error("Error generating Excel budget:", error);
+      res.status(500).json({ message: "Failed to generate Excel export" });
+    }
+  });
+
+  app.post('/api/budget/export-pdf', isAuthenticated, async (req, res) => {
+    try {
+      const { budgetLines, projectTitle, projectId } = req.body;
+      
+      if (!budgetLines || !Array.isArray(budgetLines)) {
+        return res.status(400).json({ message: "Budget lines are required" });
+      }
+
+      const pdfDoc = generateBudgetPDF({
+        projectTitle,
+        projectId,
+        budgetLines,
+      });
+
+      const chunks: Buffer[] = [];
+      pdfDoc.on('data', (chunk: Buffer) => chunks.push(chunk));
+      pdfDoc.on('end', () => {
+        const buffer = Buffer.concat(chunks);
+        res.setHeader('Content-Disposition', `attachment; filename="budget-${Date.now()}.pdf"`);
+        res.setHeader('Content-Type', 'application/pdf');
+        res.send(buffer);
+      });
+    } catch (error) {
+      console.error("Error generating PDF budget:", error);
+      res.status(500).json({ message: "Failed to generate PDF export" });
     }
   });
 
