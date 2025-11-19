@@ -118,13 +118,19 @@ export const chatMessages = pgTable("chat_messages", {
 export const budgetLines = pgTable("budget_lines", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   projectId: uuid("project_id").references(() => projects.id),
-  category: varchar("category").notNull(),
+  category: varchar("category").notNull(), // Personnel, ARS Services, Other Direct Costs
   subcategory: varchar("subcategory"),
   description: text("description"),
-  amount: decimal("amount", { precision: 12, scale: 2 }).notNull(),
-  basis: varchar("basis"), // per hour, per study, flat fee
+  amount: decimal("amount", { precision: 12, scale: 2 }).notNull(), // Total amount (sum of all years or single year)
+  basis: varchar("basis"), // per hour, per study, flat fee, annual
   quantity: decimal("quantity", { precision: 8, scale: 2 }).default("1"),
   rate: decimal("rate", { precision: 12, scale: 2 }),
+  // Multi-year budget support
+  year1Amount: decimal("year1_amount", { precision: 12, scale: 2 }),
+  year2Amount: decimal("year2_amount", { precision: 12, scale: 2 }),
+  year3Amount: decimal("year3_amount", { precision: 12, scale: 2 }),
+  year4Amount: decimal("year4_amount", { precision: 12, scale: 2 }),
+  year5Amount: decimal("year5_amount", { precision: 12, scale: 2 }),
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
