@@ -374,7 +374,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Fetch project data if projectId provided
       let projectData, budgetData, complianceData;
-      if (projectId) {
+      if (projectId && projectId !== "none") {
         projectData = await storage.getProject(projectId);
         budgetData = await storage.getBudgetLines(projectId);
         complianceData = await storage.getComplianceItems(projectId);
@@ -391,8 +391,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(grantApplication);
     } catch (error) {
       console.error("Error generating grant application:", error);
-      res.status(500).json({ 
-        message: "Failed to generate grant application",
+      
+      // Provide user-friendly error messages
+      let userMessage = "Failed to generate grant application. Please try again.";
+      let statusCode = 500;
+      
+      if (error instanceof Error) {
+        if (error.message.includes("Invalid JSON")) {
+          userMessage = "AI generated invalid content. Please try again with different instructions.";
+          statusCode = 422;
+        } else if (error.message.includes("Failed to process")) {
+          userMessage = "AI generated content in an unexpected format. Please try again.";
+          statusCode = 422;
+        } else if (error.message.includes("OpenAI")) {
+          userMessage = "AI service error. Please try again in a moment.";
+          statusCode = 503;
+        }
+      }
+      
+      res.status(statusCode).json({ 
+        message: userMessage,
         error: error instanceof Error ? error.message : "Unknown error"
       });
     }
@@ -401,6 +419,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/grant/export-pdf', isAuthenticated, async (req, res) => {
     try {
       const grantData = req.body;
+      
+      // Validate grant data structure before PDF generation
+      if (!grantData || typeof grantData !== 'object') {
+        return res.status(400).json({ 
+          message: "Invalid grant data provided" 
+        });
+      }
+      
+      // Check for required fields
+      const requiredFields = ['projectTitle', 'specificAims', 'significance', 'innovation', 'approach'];
+      const missingFields = requiredFields.filter(field => !grantData[field]);
+      
+      if (missingFields.length > 0) {
+        return res.status(400).json({ 
+          message: `Missing required grant sections: ${missingFields.join(', ')}` 
+        });
+      }
       
       // Generate PDF
       const pdfDoc = generateGrantPDF(grantData);
@@ -413,7 +448,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       pdfDoc.pipe(res);
     } catch (error) {
       console.error("Error exporting grant PDF:", error);
-      res.status(500).json({ message: "Failed to export grant PDF" });
+      res.status(500).json({ 
+        message: "Failed to export grant PDF",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
     }
   });
 

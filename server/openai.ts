@@ -311,15 +311,31 @@ export type GrantApplication = z.infer<typeof grantApplicationSchema>;
 
 // Helper function to convert any type to string
 function normalizeToString(value: any): string {
+  if (value === null || value === undefined) {
+    return "";
+  }
   if (typeof value === "string") {
-    return value;
+    return value.trim();
   }
   if (Array.isArray(value)) {
-    return value.map(item => normalizeToString(item)).join("\n\n");
+    // Join array items with double newlines for readability
+    return value
+      .filter(item => item !== null && item !== undefined)
+      .map(item => normalizeToString(item))
+      .join("\n\n");
   }
-  if (typeof value === "object" && value !== null) {
+  if (typeof value === "object") {
+    // Convert object to formatted string
     return Object.entries(value)
-      .map(([key, val]) => `${key}: ${normalizeToString(val)}`)
+      .filter(([_, val]) => val !== null && val !== undefined)
+      .map(([key, val]) => {
+        const normalizedVal = normalizeToString(val);
+        // If value is multi-line, indent it
+        if (normalizedVal.includes("\n")) {
+          return `${key}:\n${normalizedVal}`;
+        }
+        return `${key}: ${normalizedVal}`;
+      })
       .join("\n\n");
   }
   return String(value);
@@ -392,28 +408,51 @@ Please generate a complete, professional R01 grant application following NIH gui
       throw new Error("No response content from OpenAI");
     }
 
-    const parsed = JSON.parse(content);
-    console.log("Raw OpenAI response:", JSON.stringify(parsed, null, 2));
+    let parsed;
+    try {
+      parsed = JSON.parse(content);
+      console.log("Raw OpenAI response structure:", Object.keys(parsed).reduce((acc, key) => {
+        acc[key] = typeof parsed[key];
+        return acc;
+      }, {} as Record<string, string>));
+    } catch (parseError) {
+      console.error("Failed to parse OpenAI response:", content);
+      throw new Error("Invalid JSON response from OpenAI");
+    }
     
-    // Normalize arrays/objects to strings
-    const normalized = {
-      projectTitle: parsed.projectTitle || "Untitled Research Project",
-      activityCode: parsed.activityCode || "R01",
-      projectPeriod: parsed.projectPeriod || "5 years",
-      requestedDirectCosts: parsed.requestedDirectCosts || "$250,000/year",
-      principalInvestigator: parsed.principalInvestigator || "Principal Investigator",
-      department: parsed.department || "Research Department",
-      projectSummary: normalizeToString(parsed.projectSummary),
-      projectNarrative: normalizeToString(parsed.projectNarrative),
-      specificAims: normalizeToString(parsed.specificAims),
-      significance: normalizeToString(parsed.significance),
-      innovation: normalizeToString(parsed.innovation),
-      approach: normalizeToString(parsed.approach),
-    };
-    
-    console.log("Grant application generated and normalized successfully");
-    
-    return grantApplicationSchema.parse(normalized);
+    // Normalize arrays/objects to strings with detailed logging
+    try {
+      const normalized = {
+        projectTitle: normalizeToString(parsed.projectTitle) || "Untitled Research Project",
+        activityCode: normalizeToString(parsed.activityCode) || "R01",
+        projectPeriod: normalizeToString(parsed.projectPeriod) || "5 years",
+        requestedDirectCosts: normalizeToString(parsed.requestedDirectCosts) || "$250,000/year",
+        principalInvestigator: normalizeToString(parsed.principalInvestigator) || "Principal Investigator",
+        department: normalizeToString(parsed.department) || "Research Department",
+        projectSummary: normalizeToString(parsed.projectSummary) || "Project summary not provided.",
+        projectNarrative: normalizeToString(parsed.projectNarrative) || "Project narrative not provided.",
+        specificAims: normalizeToString(parsed.specificAims) || "Specific aims not provided.",
+        significance: normalizeToString(parsed.significance) || "Significance section not provided.",
+        innovation: normalizeToString(parsed.innovation) || "Innovation section not provided.",
+        approach: normalizeToString(parsed.approach) || "Approach section not provided.",
+      };
+      
+      console.log("Normalized grant application:", {
+        projectTitle: normalized.projectTitle.substring(0, 50) + "...",
+        fieldsPopulated: Object.entries(normalized).filter(([_, v]) => v.length > 0).length
+      });
+      
+      return grantApplicationSchema.parse(normalized);
+    } catch (normalizeError) {
+      console.error("Failed to normalize OpenAI response:", normalizeError);
+      console.error("Problematic fields:", Object.entries(parsed).map(([key, value]) => ({
+        field: key,
+        type: typeof value,
+        isArray: Array.isArray(value),
+        isObject: typeof value === "object" && !Array.isArray(value)
+      })));
+      throw new Error("Failed to process grant application content from AI");
+    }
   } catch (error) {
     console.error("Error generating grant application:", error);
     throw error;
