@@ -2,11 +2,11 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { generateAIResponse, generateGrantApplication, tools } from "./openai";
+import { generateAIResponse, generateGrantApplication, tools, AIResponseError, NormalizationError } from "./openai";
 import { ragSystem } from "./rag";
 import { generateExport } from "./exports";
 import { generateGrantPDF } from "./pdfExport";
-import { z } from "zod";
+import { z, ZodError } from "zod";
 import { 
   insertProjectSchema, 
   insertTaskSchema, 
@@ -390,28 +390,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json(grantApplication);
     } catch (error) {
-      console.error("Error generating grant application:", error);
+      console.error("Error generating grant application:", {
+        name: error instanceof Error ? error.name : "Unknown",
+        message: error instanceof Error ? error.message : "Unknown error",
+        stack: error instanceof Error ? error.stack : undefined
+      });
       
-      // Provide user-friendly error messages
+      // Map error types to appropriate responses
       let userMessage = "Failed to generate grant application. Please try again.";
       let statusCode = 500;
       
-      if (error instanceof Error) {
-        if (error.message.includes("Invalid JSON")) {
-          userMessage = "AI generated invalid content. Please try again with different instructions.";
-          statusCode = 422;
-        } else if (error.message.includes("Failed to process")) {
-          userMessage = "AI generated content in an unexpected format. Please try again.";
-          statusCode = 422;
-        } else if (error.message.includes("OpenAI")) {
+      // Proper error type detection with custom error classes
+      if (error instanceof ZodError) {
+        // Zod validation errors (schema mismatch)
+        userMessage = "AI generated content in an unexpected format. Please try again.";
+        statusCode = 422;
+      } else if (error instanceof AIResponseError || error instanceof SyntaxError) {
+        // JSON parsing errors / AI response errors
+        userMessage = "AI generated invalid content. Please try again with different instructions.";
+        statusCode = 422;
+      } else if (error instanceof NormalizationError) {
+        // Processing/normalization errors
+        userMessage = "AI generated content in an unexpected format. Please try again.";
+        statusCode = 422;
+      } else if (error instanceof Error) {
+        // Check for OpenAI SDK errors by examining error properties
+        const errorObj = error as any;
+        if (errorObj.status >= 500 || errorObj.code === 'ETIMEDOUT' || error.message.includes("OpenAI")) {
           userMessage = "AI service error. Please try again in a moment.";
+          statusCode = 503;
+        } else if (errorObj.status === 429) {
+          userMessage = "AI service rate limit reached. Please try again in a moment.";
           statusCode = 503;
         }
       }
       
       res.status(statusCode).json({ 
         message: userMessage,
-        error: error instanceof Error ? error.message : "Unknown error"
+        error: error instanceof Error ? error.message : "Unknown error",
+        errorType: error instanceof Error ? error.name : "Unknown"
       });
     }
   });

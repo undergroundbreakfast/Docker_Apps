@@ -309,6 +309,21 @@ const grantApplicationSchema = z.object({
 
 export type GrantApplication = z.infer<typeof grantApplicationSchema>;
 
+// Custom error classes for better error handling
+export class AIResponseError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "AIResponseError";
+  }
+}
+
+export class NormalizationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "NormalizationError";
+  }
+}
+
 // Helper function to convert any type to string
 function normalizeToString(value: any): string {
   if (value === null || value === undefined) {
@@ -417,7 +432,7 @@ Please generate a complete, professional R01 grant application following NIH gui
       }, {} as Record<string, string>));
     } catch (parseError) {
       console.error("Failed to parse OpenAI response:", content);
-      throw new Error("Invalid JSON response from OpenAI");
+      throw new AIResponseError("Invalid JSON response from OpenAI");
     }
     
     // Normalize arrays/objects to strings with detailed logging
@@ -451,7 +466,7 @@ Please generate a complete, professional R01 grant application following NIH gui
         isArray: Array.isArray(value),
         isObject: typeof value === "object" && !Array.isArray(value)
       })));
-      throw new Error("Failed to process grant application content from AI");
+      throw new NormalizationError("Failed to process grant application content from AI");
     }
   } catch (error) {
     console.error("Error generating grant application:", error);

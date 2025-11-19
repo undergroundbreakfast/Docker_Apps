@@ -41,6 +41,35 @@ Dashboard Quick Actions now includes direct links to:
 - Added "GrantsOfficer" as a valid owner role for tasks and checklist items
 - Supports delegation to OSR Grants Officers and Specialists
 
+## Grant Application Generator (November 2025)
+Implemented comprehensive grant application generation feature to streamline NIH R01 grant writing:
+
+### AI-Powered Grant Writing
+- **OpenAI Integration**: Uses GPT-4 to generate professional NIH R01-style grant applications
+- **Intelligent Content Generation**: Creates complete grant sections including:
+  - Project Title, Activity Code, Project Period
+  - Principal Investigator details
+  - Project Summary and Narrative
+  - Specific Aims, Significance, Innovation, Approach sections
+- **Context-Aware Generation**: Optionally incorporates existing project data, budget information, and compliance requirements
+
+### Robust Error Handling
+- **Custom Error Classes**: AIResponseError and NormalizationError for precise error categorization
+- **User-Friendly Messages**: Clear feedback for different failure modes (HTTP 422 for invalid AI output, HTTP 503 for service errors)
+- **Response Normalization**: Automatic conversion of arrays/objects from OpenAI to readable formatted strings
+- **Structured Logging**: Detailed error tracking with error.name, error.message, and stack traces
+
+### Export Capabilities
+- **PDF Export**: Professional NIH R01-formatted PDF documents using pdfkit
+- **Input Validation**: Validates grant data structure before PDF generation
+- **Download Functionality**: Instant download with timestamped filenames
+
+### Technical Implementation
+- Custom error classes (AIResponseError, NormalizationError) for robust error handling
+- Normalization logic handles null/undefined/arrays/objects gracefully
+- API endpoints: POST /api/grant/generate and POST /api/grant/export-pdf
+- End-to-end tested with Playwright for reliability
+
 # User Preferences
 
 Preferred communication style: Simple, everyday language.
