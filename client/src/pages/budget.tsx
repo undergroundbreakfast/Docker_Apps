@@ -3,11 +3,12 @@ import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import BudgetCalculator from "@/components/BudgetCalculator";
+import BudgetEditor from "@/components/BudgetEditor";
 import IRBFeeCalculator from "@/components/IRBFeeCalculator";
 import OSRTimeline from "@/components/OSRTimeline";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BookOpen, Calculator, Calendar, Shield } from "lucide-react";
+import { BookOpen, Calculator, Calendar, Shield, FileSpreadsheet } from "lucide-react";
 
 export default function Budget() {
   const { toast } = useToast();
@@ -96,8 +97,12 @@ export default function Budget() {
       </Card>
 
       {/* Main Tools Tabs */}
-      <Tabs defaultValue="ars-budget" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
+      <Tabs defaultValue="budget-editor" className="w-full">
+        <TabsList className="grid w-full grid-cols-4">
+          <TabsTrigger value="budget-editor" data-testid="tab-budget-editor">
+            <FileSpreadsheet className="w-4 h-4 mr-2" />
+            Full Budget
+          </TabsTrigger>
           <TabsTrigger value="ars-budget" data-testid="tab-ars-budget">
             <Calculator className="w-4 h-4 mr-2" />
             ARS Services
@@ -111,6 +116,10 @@ export default function Budget() {
             OSR Timeline
           </TabsTrigger>
         </TabsList>
+
+        <TabsContent value="budget-editor" className="mt-6">
+          <BudgetEditor />
+        </TabsContent>
 
         <TabsContent value="ars-budget" className="mt-6">
           <BudgetCalculator />
