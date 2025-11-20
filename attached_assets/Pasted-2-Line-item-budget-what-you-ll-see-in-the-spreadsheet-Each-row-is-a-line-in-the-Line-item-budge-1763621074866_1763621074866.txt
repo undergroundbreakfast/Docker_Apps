@@ -1,0 +1,54 @@
+2. Line item budget (what you’ll see in the spreadsheet)
+Each row is a line in the “Line item budget” sheet with Year 1–5 and 5 year total.
+A. Personnel ($300,000 total)
+•	PI effort – $75,000 total
+o	~1.0 calendar month/year (≈8.3% FTE).
+o	Cost: $15,000/year for salary + fringe.
+•	Co investigator effort – $35,000 total
+o	~0.5 calendar month/year (small advisory role).
+o	Cost: $7,000/year.
+•	Data scientist / analyst (primary staff) – $150,000 total
+o	≈0.4 FTE for data engineering, analysis, dashboards.
+o	Cost: $30,000/year.
+•	Research coordinator / RA – $40,000 total
+o	≈0.1–0.15 FTE for recruitment, scheduling, data QC.
+o	Cost: $8,000/year.
+These would sit in Sections A & B (Senior/Key + Other Personnel) on an NIH R&R budget. 
+ 
+B. ARS Services ($125,000 total)
+Rates match your Budget Planning Resources screen:
+•	Biostatistics consultation – $24,000 total
+o	~32 hrs/year @ $150/hr for design, monitoring, interim and final analyses.
+o	Cost: $4,800/year.
+•	Bioinformatics analysis – $38,000 total
+o	~38 hrs/year @ $200/hr for pipelines, QC, and multi omics integration.
+o	Cost: $7,600/year.
+•	Data management services – $25,000 total
+o	~40 hrs/year @ $125/hr for registry/REDCap build, reporting, and support.
+o	Cost: $5,000/year.
+•	Project management – $25,000 total
+o	~50 hrs/year @ $100/hr for timelines, milestones, reporting.
+o	Cost: $5,000/year.
+•	Regulatory / IRB support – $10,500 total
+o	~12 hrs/year @ $175/hr for initial IRB, continuing review, amendments.
+o	Cost: $2,100/year.
+•	OnCore CTMS – $2,500 total
+o	One time OnCore clinical trial management system setup for 1 protocol.
+o	Cost: $2,500 in Year 1, $0 in Years 2–5.
+On an NIH R&R budget these would typically land under Other Direct Costs (e.g., ADP/computer services, data management charges, HS TSC/NGN style institutional tech fees).
+ 
+C. Other Direct Costs ($75,000 total)
+•	Materials & supplies – $30,000 total
+o	Y1–Y5: $8,000 / 7,000 / 6,000 / 5,000 / 4,000
+o	Software licenses, minor equipment (<$5K each), general lab/office supplies.
+•	Travel – $20,000 total
+o	Y1–Y5: $1,000 / 4,000 / 4,000 / 5,000 / 6,000
+o	PI + key staff to annual national meetings; optional site visits to collaborators.
+•	Publication costs – $15,000 total
+o	Y1–Y5: $0 / 0 / 3,000 / 5,000 / 7,000
+o	Open access fees, page charges, figure/layout support; concentrated in later years.
+•	Data sharing / repositories – $10,000 total
+o	Y1–Y5: $4,000 / 4,000 / 1,000 / 1,000 / 0
+o	Long term archiving, DOIs, public repository fees beyond the ARS data management work.
+o	Fits NIH expectations for explicit data management & sharing costs. 
+
