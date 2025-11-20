@@ -368,18 +368,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Budget Export routes
+  const budgetExportSchema = z.object({
+    budgetLines: z.array(z.object({
+      id: z.string().optional(),
+      category: z.string(),
+      subcategory: z.string().optional(),
+      description: z.string(),
+      amount: z.number(),
+      year1Amount: z.number().optional(),
+      year2Amount: z.number().optional(),
+      year3Amount: z.number().optional(),
+      year4Amount: z.number().optional(),
+      year5Amount: z.number().optional(),
+      quantity: z.number().optional(),
+      rate: z.number().optional(),
+      basis: z.string().optional(),
+      notes: z.string().optional(),
+    })).min(1, "At least one budget line is required").max(1000, "Too many budget lines"),
+    projectTitle: z.string().optional(),
+    projectId: z.string().optional(),
+  });
+
   app.post('/api/budget/export-excel', isAuthenticated, async (req, res) => {
     try {
-      const { budgetLines, projectTitle, projectId } = req.body;
-      
-      if (!budgetLines || !Array.isArray(budgetLines)) {
-        return res.status(400).json({ message: "Budget lines are required" });
-      }
+      const validatedData = budgetExportSchema.parse(req.body);
 
       const workbook = await generateBudgetExcel({
-        projectTitle,
-        projectId,
-        budgetLines,
+        projectTitle: validatedData.projectTitle,
+        projectId: validatedData.projectId,
+        budgetLines: validatedData.budgetLines,
       });
 
       const buffer = await workbook.xlsx.writeBuffer();
@@ -388,6 +405,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
       res.send(buffer);
     } catch (error) {
+      if (error instanceof ZodError) {
+        return res.status(400).json({ 
+          message: "Invalid budget data", 
+          errors: error.errors 
+        });
+      }
       console.error("Error generating Excel budget:", error);
       res.status(500).json({ message: "Failed to generate Excel export" });
     }
@@ -395,16 +418,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/budget/export-pdf', isAuthenticated, async (req, res) => {
     try {
-      const { budgetLines, projectTitle, projectId } = req.body;
-      
-      if (!budgetLines || !Array.isArray(budgetLines)) {
-        return res.status(400).json({ message: "Budget lines are required" });
-      }
+      const validatedData = budgetExportSchema.parse(req.body);
 
       const pdfDoc = generateBudgetPDF({
-        projectTitle,
-        projectId,
-        budgetLines,
+        projectTitle: validatedData.projectTitle,
+        projectId: validatedData.projectId,
+        budgetLines: validatedData.budgetLines,
       });
 
       const chunks: Buffer[] = [];
@@ -416,6 +435,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.send(buffer);
       });
     } catch (error) {
+      if (error instanceof ZodError) {
+        return res.status(400).json({ 
+          message: "Invalid budget data", 
+          errors: error.errors 
+        });
+      }
       console.error("Error generating PDF budget:", error);
       res.status(500).json({ message: "Failed to generate PDF export" });
     }

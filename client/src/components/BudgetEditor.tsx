@@ -34,7 +34,7 @@ interface Project {
   description?: string;
 }
 
-const CATEGORIES = ["Personnel", "ARS Services", "Other Direct Costs"];
+const DEFAULT_CATEGORIES = ["Personnel", "ARS Services", "Other Direct Costs"];
 const PERSONNEL_SUBCATEGORIES = ["PI", "Co-I", "Postdoc", "Research Assistant", "Graduate Student", "Admin Support"];
 const ARS_SUBCATEGORIES = ["Biostatistics", "OnCore", "Bioinformatics", "Regulatory Affairs", "Data Management"];
 const OTHER_SUBCATEGORIES = ["Equipment", "Supplies", "Travel", "Consultants", "Publication Costs", "Other"];
@@ -186,14 +186,21 @@ export default function BudgetEditor() {
     },
   });
 
-  const categoryTotals = CATEGORIES.reduce((acc, category) => {
+  // Dynamically derive categories from budget lines
+  const allCategories = Array.from(new Set(budgetLines.map(line => line.category)));
+  const sortedCategories = [
+    ...DEFAULT_CATEGORIES.filter(c => allCategories.includes(c)),
+    ...allCategories.filter(c => !DEFAULT_CATEGORIES.includes(c)).sort()
+  ];
+
+  const categoryTotals = sortedCategories.reduce((acc, category) => {
     const lines = budgetLines.filter(line => line.category === category);
     acc[category] = {
-      year1: lines.reduce((sum, line) => sum + parseFloat(line.year1Amount?.toString() || '0'), 0),
-      year2: lines.reduce((sum, line) => sum + parseFloat(line.year2Amount?.toString() || '0'), 0),
-      year3: lines.reduce((sum, line) => sum + parseFloat(line.year3Amount?.toString() || '0'), 0),
-      year4: lines.reduce((sum, line) => sum + parseFloat(line.year4Amount?.toString() || '0'), 0),
-      year5: lines.reduce((sum, line) => sum + parseFloat(line.year5Amount?.toString() || '0'), 0),
+      year1: lines.reduce((sum, line) => sum + (parseFloat(line.year1Amount?.toString() || '0') || 0), 0),
+      year2: lines.reduce((sum, line) => sum + (parseFloat(line.year2Amount?.toString() || '0') || 0), 0),
+      year3: lines.reduce((sum, line) => sum + (parseFloat(line.year3Amount?.toString() || '0') || 0), 0),
+      year4: lines.reduce((sum, line) => sum + (parseFloat(line.year4Amount?.toString() || '0') || 0), 0),
+      year5: lines.reduce((sum, line) => sum + (parseFloat(line.year5Amount?.toString() || '0') || 0), 0),
       total: lines.reduce((sum, line) => sum + line.amount, 0),
     };
     return acc;
@@ -258,32 +265,41 @@ export default function BudgetEditor() {
           </div>
         </CardHeader>
         <CardContent>
-          <div className="flex items-center gap-4">
-            <div className="flex-1">
-              <Label htmlFor="project-select">Load from Project</Label>
-              <Select value={selectedProject} onValueChange={handleProjectChange}>
-                <SelectTrigger id="project-select" data-testid="select-project">
-                  <SelectValue placeholder="Select a project" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="new">New Budget</SelectItem>
-                  {projects.map((project) => (
-                    <SelectItem key={project.id} value={project.id}>
-                      {project.title}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+          <div className="space-y-4">
+            <div className="flex items-center gap-4">
+              <div className="flex-1">
+                <Label htmlFor="project-select">Load from Project</Label>
+                <Select value={selectedProject} onValueChange={handleProjectChange}>
+                  <SelectTrigger id="project-select" data-testid="select-project">
+                    <SelectValue placeholder="Select a project" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="new">New Budget</SelectItem>
+                    {projects.map((project) => (
+                      <SelectItem key={project.id} value={project.id}>
+                        {project.title}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex-1">
+                <Label htmlFor="budget-title">Budget Title</Label>
+                <Input
+                  id="budget-title"
+                  value={projectTitle}
+                  onChange={(e) => setProjectTitle(e.target.value)}
+                  placeholder="Enter budget title"
+                  data-testid="input-budget-title"
+                />
+              </div>
             </div>
-            <div className="flex-1">
-              <Label htmlFor="budget-title">Budget Title</Label>
-              <Input
-                id="budget-title"
-                value={projectTitle}
-                onChange={(e) => setProjectTitle(e.target.value)}
-                placeholder="Enter budget title"
-                data-testid="input-budget-title"
-              />
+            
+            <div className="bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-lg p-3">
+              <p className="text-xs text-amber-700 dark:text-amber-300">
+                <i className="fas fa-info-circle mr-1"></i>
+                <strong>Note:</strong> Budget changes are not automatically saved. Use the export buttons to download your budget before leaving this page.
+              </p>
             </div>
           </div>
         </CardContent>
@@ -310,7 +326,7 @@ export default function BudgetEditor() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {CATEGORIES.map(category => {
+                  {sortedCategories.map(category => {
                     const totals = categoryTotals[category];
                     return (
                       <TableRow key={category}>
@@ -371,7 +387,7 @@ export default function BudgetEditor() {
             </div>
           ) : (
             <div className="space-y-6">
-              {CATEGORIES.map(category => {
+              {sortedCategories.map(category => {
                 const categoryLines = budgetLines.filter(line => line.category === category);
                 if (categoryLines.length === 0) return null;
 
@@ -511,7 +527,7 @@ function BudgetLineForm({ initialData, onSubmit, onCancel }: BudgetLineFormProps
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {CATEGORIES.map(cat => (
+              {DEFAULT_CATEGORIES.map(cat => (
                 <SelectItem key={cat} value={cat}>{cat}</SelectItem>
               ))}
             </SelectContent>

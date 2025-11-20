@@ -70,6 +70,38 @@ Implemented comprehensive grant application generation feature to streamline NIH
 - API endpoints: POST /api/grant/generate and POST /api/grant/export-pdf
 - End-to-end tested with Playwright for reliability
 
+## Budget Export Tools (November 2025)
+Implemented comprehensive multi-year budget planning and export capabilities to support NIH R&R-style budget preparation:
+
+### Full Budget Editor
+- **Project-Based Budget Loading**: Load existing budget data from projects or create new budgets from scratch
+- **Multi-Year Budget Planning**: Support for 5-year budget planning with year-specific amounts (year1Amount through year5Amount)
+- **Category Organization**: Budget lines organized by Personnel, ARS Services, Other Direct Costs, with dynamic support for custom categories
+- **5-Year Summary View**: Automatic calculation of category totals and grand totals across all years
+- **Line-Item Management**: Add, edit, and delete budget line items with subcategory support, rates, basis, and notes
+
+### Export Capabilities
+- **Excel (.xlsx) Export**: Professional NIH R&R-formatted Excel workbooks using exceljs
+  - 5-Year Summary sheet with category totals and grand totals
+  - Line-Item Budget Detail sheet with full breakdown by category
+  - Proper Excel formulas for automatic calculation
+  - Professional formatting with currency formats and borders
+- **PDF Export**: NIH R&R-style PDF documents using pdfkit
+  - 5-Year summary table with category breakdowns
+  - Detailed line-item budget organized by category
+  - Professional formatting suitable for grant submissions
+
+### Technical Implementation
+- **Database Schema**: Multi-year budget support with year1Amount through year5Amount decimal columns
+- **Dynamic Category Handling**: Both frontend UI and backend exports dynamically derive categories from budget lines
+- **Input Validation**: Zod schemas validate export payloads (max 1000 budget lines) with proper error handling
+- **Defensive Number Coercion**: All parseFloat operations use `|| 0` fallback to prevent NaN propagation
+- **API Endpoints**: 
+  - POST /api/budget/export-excel - Generates Excel workbook
+  - POST /api/budget/export-pdf - Generates PDF document
+- **User Awareness**: Warning displayed to inform users that budget changes are not automatically saved
+- End-to-end tested with Playwright for reliability
+
 # User Preferences
 
 Preferred communication style: Simple, everyday language.

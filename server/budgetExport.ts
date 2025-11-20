@@ -75,30 +75,38 @@ function addSummarySheet(sheet: ExcelJS.Worksheet, budgetData: BudgetData) {
   };
   headerRow.alignment = { horizontal: 'center' };
   
-  // Group by category
-  const categories = ['Personnel', 'ARS Services', 'Other Direct Costs'];
+  // Dynamically derive categories from budget lines
+  const categories = [...new Set(budgetData.budgetLines.map(line => line.category || 'Other'))];
+  // Sort to ensure consistent ordering: common categories first, then custom ones
+  const commonCategories = ['Personnel', 'ARS Services', 'Other Direct Costs'];
+  const sortedCategories = [
+    ...commonCategories.filter(c => categories.includes(c)),
+    ...categories.filter(c => !commonCategories.includes(c)).sort()
+  ];
+  
   const categoryTotals: Record<string, number[]> = {};
   
-  categories.forEach(cat => {
+  // Initialize totals for all categories
+  sortedCategories.forEach(cat => {
     categoryTotals[cat] = [0, 0, 0, 0, 0, 0]; // Y1-Y5 + Total
   });
   
   budgetData.budgetLines.forEach(line => {
-    const cat = line.category || 'Other Direct Costs';
+    const cat = line.category || 'Other';
     if (!categoryTotals[cat]) {
       categoryTotals[cat] = [0, 0, 0, 0, 0, 0];
     }
     
-    categoryTotals[cat][0] += parseFloat(line.year1Amount?.toString() || '0');
-    categoryTotals[cat][1] += parseFloat(line.year2Amount?.toString() || '0');
-    categoryTotals[cat][2] += parseFloat(line.year3Amount?.toString() || '0');
-    categoryTotals[cat][3] += parseFloat(line.year4Amount?.toString() || '0');
-    categoryTotals[cat][4] += parseFloat(line.year5Amount?.toString() || '0');
-    categoryTotals[cat][5] += parseFloat(line.amount?.toString() || '0');
+    categoryTotals[cat][0] += parseFloat(line.year1Amount?.toString() || '0') || 0;
+    categoryTotals[cat][1] += parseFloat(line.year2Amount?.toString() || '0') || 0;
+    categoryTotals[cat][2] += parseFloat(line.year3Amount?.toString() || '0') || 0;
+    categoryTotals[cat][3] += parseFloat(line.year4Amount?.toString() || '0') || 0;
+    categoryTotals[cat][4] += parseFloat(line.year5Amount?.toString() || '0') || 0;
+    categoryTotals[cat][5] += parseFloat(line.amount?.toString() || '0') || 0;
   });
   
   // Add category rows
-  categories.forEach(category => {
+  sortedCategories.forEach(category => {
     const totals = categoryTotals[category];
     const row = sheet.addRow([
       category,
@@ -121,12 +129,12 @@ function addSummarySheet(sheet: ExcelJS.Worksheet, budgetData: BudgetData) {
   sheet.addRow([]);
   const totalRow = sheet.addRow([
     '5-Year Total',
-    { formula: `=SUM(B6:B${5 + categories.length})` },
-    { formula: `=SUM(C6:C${5 + categories.length})` },
-    { formula: `=SUM(D6:D${5 + categories.length})` },
-    { formula: `=SUM(E6:E${5 + categories.length})` },
-    { formula: `=SUM(F6:F${5 + categories.length})` },
-    { formula: `=SUM(G6:G${5 + categories.length})` }
+    { formula: `=SUM(B6:B${5 + sortedCategories.length})` },
+    { formula: `=SUM(C6:C${5 + sortedCategories.length})` },
+    { formula: `=SUM(D6:D${5 + sortedCategories.length})` },
+    { formula: `=SUM(E6:E${5 + sortedCategories.length})` },
+    { formula: `=SUM(F6:F${5 + sortedCategories.length})` },
+    { formula: `=SUM(G6:G${5 + sortedCategories.length})` }
   ]);
   totalRow.font = { bold: true };
   totalRow.fill = {
@@ -167,10 +175,15 @@ function addLineItemSheet(sheet: ExcelJS.Worksheet, budgetData: BudgetData) {
     fgColor: { argb: 'FFD3D3D3' }
   };
   
-  // Group by category
-  const categories = ['Personnel', 'ARS Services', 'Other Direct Costs'];
+  // Dynamically derive categories from budget lines
+  const categories = [...new Set(budgetData.budgetLines.map(line => line.category || 'Other'))];
+  const commonCategories = ['Personnel', 'ARS Services', 'Other Direct Costs'];
+  const sortedCategories = [
+    ...commonCategories.filter(c => categories.includes(c)),
+    ...categories.filter(c => !commonCategories.includes(c)).sort()
+  ];
   
-  categories.forEach(category => {
+  sortedCategories.forEach(category => {
     const categoryLines = budgetData.budgetLines.filter(line => line.category === category);
     
     if (categoryLines.length > 0) {
@@ -193,12 +206,12 @@ function addLineItemSheet(sheet: ExcelJS.Worksheet, budgetData: BudgetData) {
         const row = sheet.addRow([
           line.subcategory || '',
           line.description || '',
-          parseFloat(line.year1Amount?.toString() || '0'),
-          parseFloat(line.year2Amount?.toString() || '0'),
-          parseFloat(line.year3Amount?.toString() || '0'),
-          parseFloat(line.year4Amount?.toString() || '0'),
-          parseFloat(line.year5Amount?.toString() || '0'),
-          parseFloat(line.amount?.toString() || '0'),
+          parseFloat(line.year1Amount?.toString() || '0') || 0,
+          parseFloat(line.year2Amount?.toString() || '0') || 0,
+          parseFloat(line.year3Amount?.toString() || '0') || 0,
+          parseFloat(line.year4Amount?.toString() || '0') || 0,
+          parseFloat(line.year5Amount?.toString() || '0') || 0,
+          parseFloat(line.amount?.toString() || '0') || 0,
           rateInfo,
           line.notes || ''
         ]);
@@ -260,8 +273,14 @@ export function generateBudgetPDF(budgetData: BudgetData): PDFKit.PDFDocument {
   doc.text('5-Year Budget Summary', { align: 'center' });
   doc.moveDown(1);
   
-  // Summary table
-  const categories = ['Personnel', 'ARS Services', 'Other Direct Costs'];
+  // Dynamically derive categories from budget lines
+  const allCategories = [...new Set(budgetData.budgetLines.map(line => line.category || 'Other'))];
+  const commonCategories = ['Personnel', 'ARS Services', 'Other Direct Costs'];
+  const categories = [
+    ...commonCategories.filter(c => allCategories.includes(c)),
+    ...allCategories.filter(c => !commonCategories.includes(c)).sort()
+  ];
+  
   const categoryTotals: Record<string, number[]> = {};
   
   categories.forEach(cat => {
@@ -269,17 +288,17 @@ export function generateBudgetPDF(budgetData: BudgetData): PDFKit.PDFDocument {
   });
   
   budgetData.budgetLines.forEach(line => {
-    const cat = line.category || 'Other Direct Costs';
+    const cat = line.category || 'Other';
     if (!categoryTotals[cat]) {
       categoryTotals[cat] = [0, 0, 0, 0, 0, 0];
     }
     
-    categoryTotals[cat][0] += parseFloat(line.year1Amount?.toString() || '0');
-    categoryTotals[cat][1] += parseFloat(line.year2Amount?.toString() || '0');
-    categoryTotals[cat][2] += parseFloat(line.year3Amount?.toString() || '0');
-    categoryTotals[cat][3] += parseFloat(line.year4Amount?.toString() || '0');
-    categoryTotals[cat][4] += parseFloat(line.year5Amount?.toString() || '0');
-    categoryTotals[cat][5] += parseFloat(line.amount?.toString() || '0');
+    categoryTotals[cat][0] += parseFloat(line.year1Amount?.toString() || '0') || 0;
+    categoryTotals[cat][1] += parseFloat(line.year2Amount?.toString() || '0') || 0;
+    categoryTotals[cat][2] += parseFloat(line.year3Amount?.toString() || '0') || 0;
+    categoryTotals[cat][3] += parseFloat(line.year4Amount?.toString() || '0') || 0;
+    categoryTotals[cat][4] += parseFloat(line.year5Amount?.toString() || '0') || 0;
+    categoryTotals[cat][5] += parseFloat(line.amount?.toString() || '0') || 0;
   });
   
   // Table header
