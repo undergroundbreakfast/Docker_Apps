@@ -391,6 +391,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/budget/export-excel', isAuthenticated, async (req, res) => {
     try {
+      console.log("Excel export request body - budgetLines count:", req.body.budgetLines?.length);
+      console.log("First budget line sample:", JSON.stringify(req.body.budgetLines?.[0], null, 2));
       const validatedData = budgetExportSchema.parse(req.body);
 
       const workbook = await generateBudgetExcel({
@@ -406,6 +408,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.send(buffer);
     } catch (error) {
       if (error instanceof ZodError) {
+        console.error("Budget export validation errors:", JSON.stringify(error.errors, null, 2));
         return res.status(400).json({ 
           message: "Invalid budget data", 
           errors: error.errors 
@@ -436,6 +439,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       if (error instanceof ZodError) {
+        console.error("Budget export validation errors:", JSON.stringify(error.errors, null, 2));
         return res.status(400).json({ 
           message: "Invalid budget data", 
           errors: error.errors 

@@ -122,17 +122,20 @@ export default function BudgetEditor() {
 
   const exportExcelMutation = useMutation({
     mutationFn: async () => {
-      // Convert decimal string fields to numbers for validation
+      // Convert decimal string fields to numbers and handle null values for validation
       const normalizedBudgetLines = budgetLines.map(line => ({
         ...line,
-        amount: typeof line.amount === 'string' ? parseFloat(line.amount) : line.amount,
-        year1Amount: line.year1Amount ? (typeof line.year1Amount === 'string' ? parseFloat(line.year1Amount) : line.year1Amount) : undefined,
-        year2Amount: line.year2Amount ? (typeof line.year2Amount === 'string' ? parseFloat(line.year2Amount) : line.year2Amount) : undefined,
-        year3Amount: line.year3Amount ? (typeof line.year3Amount === 'string' ? parseFloat(line.year3Amount) : line.year3Amount) : undefined,
-        year4Amount: line.year4Amount ? (typeof line.year4Amount === 'string' ? parseFloat(line.year4Amount) : line.year4Amount) : undefined,
-        year5Amount: line.year5Amount ? (typeof line.year5Amount === 'string' ? parseFloat(line.year5Amount) : line.year5Amount) : undefined,
-        quantity: line.quantity ? (typeof line.quantity === 'string' ? parseFloat(line.quantity) : line.quantity) : undefined,
-        rate: line.rate ? (typeof line.rate === 'string' ? parseFloat(line.rate) : line.rate) : undefined,
+        amount: typeof line.amount === 'string' ? (parseFloat(line.amount) || 0) : (line.amount || 0),
+        year1Amount: line.year1Amount ? (typeof line.year1Amount === 'string' ? (parseFloat(line.year1Amount) || 0) : line.year1Amount) : undefined,
+        year2Amount: line.year2Amount ? (typeof line.year2Amount === 'string' ? (parseFloat(line.year2Amount) || 0) : line.year2Amount) : undefined,
+        year3Amount: line.year3Amount ? (typeof line.year3Amount === 'string' ? (parseFloat(line.year3Amount) || 0) : line.year3Amount) : undefined,
+        year4Amount: line.year4Amount ? (typeof line.year4Amount === 'string' ? (parseFloat(line.year4Amount) || 0) : line.year4Amount) : undefined,
+        year5Amount: line.year5Amount ? (typeof line.year5Amount === 'string' ? (parseFloat(line.year5Amount) || 0) : line.year5Amount) : undefined,
+        quantity: line.quantity ? (typeof line.quantity === 'string' ? (parseFloat(line.quantity) || 0) : line.quantity) : undefined,
+        rate: line.rate ? (typeof line.rate === 'string' ? (parseFloat(line.rate) || 0) : line.rate) : undefined,
+        basis: line.basis || undefined,
+        notes: line.notes || undefined,
+        subcategory: line.subcategory || undefined,
       }));
 
       const response = await apiRequest("POST", "/api/budget/export-excel", {
@@ -168,17 +171,20 @@ export default function BudgetEditor() {
 
   const exportPDFMutation = useMutation({
     mutationFn: async () => {
-      // Convert decimal string fields to numbers for validation
+      // Convert decimal string fields to numbers and handle null values for validation
       const normalizedBudgetLines = budgetLines.map(line => ({
         ...line,
-        amount: typeof line.amount === 'string' ? parseFloat(line.amount) : line.amount,
-        year1Amount: line.year1Amount ? (typeof line.year1Amount === 'string' ? parseFloat(line.year1Amount) : line.year1Amount) : undefined,
-        year2Amount: line.year2Amount ? (typeof line.year2Amount === 'string' ? parseFloat(line.year2Amount) : line.year2Amount) : undefined,
-        year3Amount: line.year3Amount ? (typeof line.year3Amount === 'string' ? parseFloat(line.year3Amount) : line.year3Amount) : undefined,
-        year4Amount: line.year4Amount ? (typeof line.year4Amount === 'string' ? parseFloat(line.year4Amount) : line.year4Amount) : undefined,
-        year5Amount: line.year5Amount ? (typeof line.year5Amount === 'string' ? parseFloat(line.year5Amount) : line.year5Amount) : undefined,
-        quantity: line.quantity ? (typeof line.quantity === 'string' ? parseFloat(line.quantity) : line.quantity) : undefined,
-        rate: line.rate ? (typeof line.rate === 'string' ? parseFloat(line.rate) : line.rate) : undefined,
+        amount: typeof line.amount === 'string' ? (parseFloat(line.amount) || 0) : (line.amount || 0),
+        year1Amount: line.year1Amount ? (typeof line.year1Amount === 'string' ? (parseFloat(line.year1Amount) || 0) : line.year1Amount) : undefined,
+        year2Amount: line.year2Amount ? (typeof line.year2Amount === 'string' ? (parseFloat(line.year2Amount) || 0) : line.year2Amount) : undefined,
+        year3Amount: line.year3Amount ? (typeof line.year3Amount === 'string' ? (parseFloat(line.year3Amount) || 0) : line.year3Amount) : undefined,
+        year4Amount: line.year4Amount ? (typeof line.year4Amount === 'string' ? (parseFloat(line.year4Amount) || 0) : line.year4Amount) : undefined,
+        year5Amount: line.year5Amount ? (typeof line.year5Amount === 'string' ? (parseFloat(line.year5Amount) || 0) : line.year5Amount) : undefined,
+        quantity: line.quantity ? (typeof line.quantity === 'string' ? (parseFloat(line.quantity) || 0) : line.quantity) : undefined,
+        rate: line.rate ? (typeof line.rate === 'string' ? (parseFloat(line.rate) || 0) : line.rate) : undefined,
+        basis: line.basis || undefined,
+        notes: line.notes || undefined,
+        subcategory: line.subcategory || undefined,
       }));
 
       const response = await apiRequest("POST", "/api/budget/export-pdf", {
