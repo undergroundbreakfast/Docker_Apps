@@ -54,7 +54,10 @@ export default function GrantGenerator() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(generatedGrant),
+        body: JSON.stringify({
+          ...generatedGrant,
+          projectId: selectedProjectId !== "none" ? selectedProjectId : undefined,
+        }),
       });
 
       if (!response.ok) {

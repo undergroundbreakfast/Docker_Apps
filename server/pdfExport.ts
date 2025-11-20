@@ -1,7 +1,14 @@
 import PDFDocument from "pdfkit";
 import type { GrantApplication } from "./openai";
+import type { BudgetLine } from "@shared/schema";
+import type PDFKit from "pdfkit";
 
-export function generateGrantPDF(grantData: GrantApplication): PDFDocument {
+interface GrantPDFOptions {
+  grantData: GrantApplication;
+  budgetLines?: BudgetLine[];
+}
+
+export function generateGrantPDF(grantData: GrantApplication, budgetLines?: BudgetLine[]): PDFKit.PDFDocument {
   const doc = new PDFDocument({
     size: 'LETTER',
     margins: { top: 72, bottom: 72, left: 72, right: 72 }
@@ -87,6 +94,11 @@ export function generateGrantPDF(grantData: GrantApplication): PDFDocument {
     });
   });
 
+  // Add budget section if budget lines are provided
+  if (budgetLines && budgetLines.length > 0) {
+    addBudgetSection(doc, budgetLines);
+  }
+
   // Footer
   doc.addPage();
   doc.fontSize(10).font('Helvetica-Oblique').fillColor('#666666')
@@ -102,7 +114,7 @@ export function generateGrantPDF(grantData: GrantApplication): PDFDocument {
   return doc;
 }
 
-function addSection(doc: PDFDocument, title: string, content: () => void) {
+function addSection(doc: PDFKit.PDFDocument, title: string, content: () => void) {
   // Check if we need a new page
   if (doc.y > 650) {
     doc.addPage();
@@ -114,8 +126,177 @@ function addSection(doc: PDFDocument, title: string, content: () => void) {
   doc.moveDown(1.5);
 }
 
-function addField(doc: PDFDocument, label: string, value: string) {
+function addField(doc: PDFKit.PDFDocument, label: string, value: string) {
   doc.fontSize(11).font('Helvetica-Bold').text(`${label}: `, { continued: true })
     .font('Helvetica').text(value);
   doc.moveDown(0.3);
+}
+
+function addBudgetSection(doc: PDFKit.PDFDocument, budgetLines: BudgetLine[]) {
+  // Start on a new page for budget
+  doc.addPage();
+  
+  doc.fontSize(16).font('Helvetica-Bold').fillColor('#000000')
+    .text('5. Detailed Budget Information', { align: 'left' });
+  doc.moveDown(1);
+  
+  // Dynamically derive categories from budget lines
+  const categorySet = new Set(budgetLines.map(line => line.category || 'Other'));
+  const allCategories = Array.from(categorySet);
+  const commonCategories = ['Personnel', 'ARS Services', 'Other Direct Costs'];
+  const categories = [
+    ...commonCategories.filter(c => allCategories.includes(c)),
+    ...allCategories.filter(c => !commonCategories.includes(c)).sort()
+  ];
+  
+  const categoryTotals: Record<string, number[]> = {};
+  
+  categories.forEach(cat => {
+    categoryTotals[cat] = [0, 0, 0, 0, 0, 0];
+  });
+  
+  budgetLines.forEach(line => {
+    const cat = line.category || 'Other';
+    if (!categoryTotals[cat]) {
+      categoryTotals[cat] = [0, 0, 0, 0, 0, 0];
+    }
+    
+    categoryTotals[cat][0] += parseFloat(line.year1Amount?.toString() || '0') || 0;
+    categoryTotals[cat][1] += parseFloat(line.year2Amount?.toString() || '0') || 0;
+    categoryTotals[cat][2] += parseFloat(line.year3Amount?.toString() || '0') || 0;
+    categoryTotals[cat][3] += parseFloat(line.year4Amount?.toString() || '0') || 0;
+    categoryTotals[cat][4] += parseFloat(line.year5Amount?.toString() || '0') || 0;
+    categoryTotals[cat][5] += parseFloat(line.amount?.toString() || '0') || 0;
+  });
+  
+  // 5-Year Budget Summary section
+  doc.fontSize(13).font('Helvetica-Bold').text('A. 5-Year Budget Summary', { underline: true });
+  doc.moveDown(0.5);
+  
+  // Table header
+  doc.fontSize(9).font('Helvetica-Bold');
+  const startX = 72;
+  let currentY = doc.y;
+  
+  doc.text('Category', startX, currentY, { width: 100 });
+  doc.text('Year 1', startX + 110, currentY, { width: 55, align: 'right' });
+  doc.text('Year 2', startX + 175, currentY, { width: 55, align: 'right' });
+  doc.text('Year 3', startX + 240, currentY, { width: 55, align: 'right' });
+  doc.text('Year 4', startX + 305, currentY, { width: 55, align: 'right' });
+  doc.text('Year 5', startX + 370, currentY, { width: 55, align: 'right' });
+  doc.text('5-Yr Total', startX + 435, currentY, { width: 60, align: 'right' });
+  
+  doc.moveTo(startX, doc.y + 5).lineTo(startX + 495, doc.y + 5).stroke();
+  doc.moveDown(0.5);
+  
+  // Category rows
+  doc.fontSize(9).font('Helvetica');
+  categories.forEach(category => {
+    const totals = categoryTotals[category];
+    currentY = doc.y;
+    
+    if (currentY > 700) {
+      doc.addPage();
+      currentY = doc.y;
+    }
+    
+    doc.text(category, startX, currentY, { width: 100 });
+    doc.text(`$${totals[0].toLocaleString()}`, startX + 110, currentY, { width: 55, align: 'right' });
+    doc.text(`$${totals[1].toLocaleString()}`, startX + 175, currentY, { width: 55, align: 'right' });
+    doc.text(`$${totals[2].toLocaleString()}`, startX + 240, currentY, { width: 55, align: 'right' });
+    doc.text(`$${totals[3].toLocaleString()}`, startX + 305, currentY, { width: 55, align: 'right' });
+    doc.text(`$${totals[4].toLocaleString()}`, startX + 370, currentY, { width: 55, align: 'right' });
+    doc.text(`$${totals[5].toLocaleString()}`, startX + 435, currentY, { width: 60, align: 'right' });
+    
+    doc.moveDown(0.6);
+  });
+  
+  // Total row
+  doc.moveTo(startX, doc.y).lineTo(startX + 495, doc.y).stroke();
+  doc.moveDown(0.3);
+  
+  const grandTotals = [0, 0, 0, 0, 0, 0];
+  categories.forEach(cat => {
+    categoryTotals[cat].forEach((amount, idx) => {
+      grandTotals[idx] += amount;
+    });
+  });
+  
+  currentY = doc.y;
+  doc.fontSize(10).font('Helvetica-Bold');
+  doc.text('Total Direct Costs', startX, currentY, { width: 100 });
+  doc.text(`$${grandTotals[0].toLocaleString()}`, startX + 110, currentY, { width: 55, align: 'right' });
+  doc.text(`$${grandTotals[1].toLocaleString()}`, startX + 175, currentY, { width: 55, align: 'right' });
+  doc.text(`$${grandTotals[2].toLocaleString()}`, startX + 240, currentY, { width: 55, align: 'right' });
+  doc.text(`$${grandTotals[3].toLocaleString()}`, startX + 305, currentY, { width: 55, align: 'right' });
+  doc.text(`$${grandTotals[4].toLocaleString()}`, startX + 370, currentY, { width: 55, align: 'right' });
+  doc.text(`$${grandTotals[5].toLocaleString()}`, startX + 435, currentY, { width: 60, align: 'right' });
+  
+  doc.moveDown(2);
+  
+  // Line-item details section
+  doc.addPage();
+  doc.fontSize(13).font('Helvetica-Bold');
+  doc.text('B. Line-Item Budget Detail', { underline: true });
+  doc.moveDown(0.8);
+  
+  categories.forEach(category => {
+    const categoryLines = budgetLines.filter(line => line.category === category);
+    
+    if (categoryLines.length > 0) {
+      if (doc.y > 650) {
+        doc.addPage();
+      }
+      
+      doc.fontSize(11).font('Helvetica-Bold');
+      doc.text(category, { underline: true });
+      doc.moveDown(0.4);
+      
+      doc.fontSize(9).font('Helvetica');
+      categoryLines.forEach(line => {
+        if (doc.y > 700) {
+          doc.addPage();
+        }
+        
+        const descText = line.subcategory 
+          ? `${line.subcategory}: ${line.description}`
+          : line.description;
+        doc.text(`• ${descText}`, { indent: 10 });
+        
+        if (line.year1Amount || line.year2Amount || line.year3Amount || line.year4Amount || line.year5Amount) {
+          doc.fontSize(8);
+          const y1 = parseFloat(line.year1Amount?.toString() || '0') || 0;
+          const y2 = parseFloat(line.year2Amount?.toString() || '0') || 0;
+          const y3 = parseFloat(line.year3Amount?.toString() || '0') || 0;
+          const y4 = parseFloat(line.year4Amount?.toString() || '0') || 0;
+          const y5 = parseFloat(line.year5Amount?.toString() || '0') || 0;
+          
+          doc.text(`  Y1: $${y1.toLocaleString()}  |  ` +
+                   `Y2: $${y2.toLocaleString()}  |  ` +
+                   `Y3: $${y3.toLocaleString()}  |  ` +
+                   `Y4: $${y4.toLocaleString()}  |  ` +
+                   `Y5: $${y5.toLocaleString()}`, 
+                   { indent: 15 });
+          doc.fontSize(9);
+        }
+        
+        if (line.rate && line.basis) {
+          doc.fontSize(8);
+          const rate = parseFloat(line.rate?.toString() || '0') || 0;
+          doc.text(`  Rate: $${rate.toLocaleString()} ${line.basis}`, 
+                   { indent: 15 });
+          doc.fontSize(9);
+        }
+        
+        if (line.notes) {
+          doc.fontSize(8).fillColor('#666').text(`  Note: ${line.notes}`, { indent: 15 });
+          doc.fillColor('#000').fontSize(9);
+        }
+        
+        doc.moveDown(0.4);
+      });
+      
+      doc.moveDown(0.5);
+    }
+  });
 }

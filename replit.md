@@ -61,6 +61,11 @@ Implemented comprehensive grant application generation feature to streamline NIH
 
 ### Export Capabilities
 - **PDF Export**: Professional NIH R01-formatted PDF documents using pdfkit
+  - **Budget Integration**: Automatically includes detailed budget information from the selected project
+  - When a project is selected, the PDF includes a "Section 5: Detailed Budget Information" with:
+    - A. 5-Year Budget Summary table (category breakdowns by year)
+    - B. Line-Item Budget Detail (full descriptions, rates, basis, notes)
+  - Works seamlessly with the prepopulated Cancer Immunotherapy Study budget ($500K, 14 line items)
 - **Input Validation**: Validates grant data structure before PDF generation
 - **Download Functionality**: Instant download with timestamped filenames
 

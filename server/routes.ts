@@ -519,7 +519,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/grant/export-pdf', isAuthenticated, async (req, res) => {
     try {
-      const grantData = req.body;
+      const { projectId, ...grantData } = req.body;
       
       // Validate grant data structure before PDF generation
       if (!grantData || typeof grantData !== 'object') {
@@ -538,8 +538,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      // Generate PDF
-      const pdfDoc = generateGrantPDF(grantData);
+      // Fetch budget data if projectId is provided
+      let budgetLines;
+      if (projectId && projectId !== "none") {
+        budgetLines = await storage.getBudgetLines(projectId);
+      }
+      
+      // Generate PDF with optional budget data
+      const pdfDoc = generateGrantPDF(grantData, budgetLines);
       
       // Set headers for PDF download
       res.setHeader('Content-Type', 'application/pdf');
