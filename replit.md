@@ -6,6 +6,27 @@ The application provides intelligent guidance through AI-powered chat interactio
 
 # Recent Changes
 
+## Application Journey Visualization (November 2025)
+Added an interactive Application Journey tab to the Grant Generator section to help researchers understand the complete NIH grant application process at UCSF:
+
+### Visual Process Guide
+- **Tabbed Interface**: Grant Generator now features two tabs - "Generate Application" and "Application Journey"
+- **NIH Process Diagram**: Professional infographic illustrating the 5-step grant application journey from research idea to funded award
+- **Interactive Step Cards**: Six informational cards detailing each phase:
+  1. Research Idea & Stakeholders
+  2. Proposal & Budgeting (Complex!)
+  3. IRB & Ethics Approval
+  4. Submission to NIH
+  5. Review & Outcome
+  6. Funded! (Award management)
+- **OSR Guidance**: Prominent reminder about UCSF's Office of Sponsored Research support and 5-business-day submission deadline
+
+### User Experience
+- Seamless tab navigation between grant generation and process guidance
+- Professional layout matching UCSF branding
+- Accessible, informative content to demystify the grant application workflow
+- Integrated help resources linking to OSR support
+
 ## UCSF-Specific Enhancements (October 2025)
 Based on reviewer feedback, the following UCSF-specific features were added to enhance the demo:
 
