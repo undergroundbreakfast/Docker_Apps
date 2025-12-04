@@ -1,0 +1,14 @@
+node_modules
+dist
+coverage
+*.log
+.git
+.gitignore
+Dockerfile
+docker-compose.yml
+*.local
+.DS_Store
+npm-debug.log*
+yarn-error.log*
+pnpm-lock.yaml
+tmp

@@ -1,0 +1,34 @@
+version: "3.9"
+
+services:
+  app:
+    build: .
+    command: ["node", "dist/index.js"]
+    ports:
+      - "5000:5000"
+    environment:
+      PORT: "5000"
+      NODE_ENV: "development"
+      DATABASE_URL: "postgresql://researchnav:researchnav@db:5432/researchnav"
+      SESSION_SECRET: "dev-session-secret"
+      DISABLE_REPLIT_AUTH: "true"
+      DEMO_MODE: "true"
+      # Set your real key or rely on .env for local overrides
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-replace-me}"
+    depends_on:
+      - db
+
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: researchnav
+      POSTGRES_PASSWORD: researchnav
+      POSTGRES_DB: researchnav
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata: {}

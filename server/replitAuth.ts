@@ -10,7 +10,9 @@ import MemoryStore from "memorystore";
 import { storage } from "./storage";
 import { pool } from "./db";
 
-if (!process.env.REPLIT_DOMAINS) {
+const DISABLE_REPLIT_AUTH = process.env.DISABLE_REPLIT_AUTH === "true";
+
+if (!process.env.REPLIT_DOMAINS && !DISABLE_REPLIT_AUTH) {
   throw new Error("Environment variable REPLIT_DOMAINS not provided");
 }
 
@@ -82,6 +84,11 @@ async function upsertUser(
 }
 
 export async function setupAuth(app: Express) {
+  if (DISABLE_REPLIT_AUTH) {
+    // Local/Docker dev path: skip Replit OIDC wiring entirely
+    return;
+  }
+
   app.set("trust proxy", 1);
   app.use(getSession());
   app.use(passport.initialize());
@@ -145,8 +152,8 @@ export async function setupAuth(app: Express) {
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
   // Demo mode: bypass authentication with demo user
   // Enable demo mode in development OR if DEMO_MODE is explicitly set to 'true'
-  // Since this is a POC/demo app, we always use demo mode
-  const DEMO_MODE = true; // Always enable demo mode for this POC
+  // Since this is a POC/demo app, we keep demo mode on by default but allow override.
+  const DEMO_MODE = process.env.DEMO_MODE !== "false";
   
   if (DEMO_MODE) {
     // Ensure demo user exists in database
